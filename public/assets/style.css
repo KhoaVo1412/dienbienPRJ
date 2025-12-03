@@ -1,0 +1,445 @@
+/* From Uiverse.io by vinodjangid07 */
+.editBtn {
+    width: 30px;
+    height: 30px;
+    border-radius: 10px;
+    border: none;
+    background-color: rgb(93, 93, 116);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0px 5px 10px rgba(0, 0, 0, 0.123);
+    cursor: pointer;
+    position: relative;
+    overflow: hidden;
+    transition: all 0.3s;
+}
+.editBtn::before {
+    content: "";
+    width: 200%;
+    height: 200%;
+    background-color: rgb(102, 102, 141);
+    position: absolute;
+    z-index: 1;
+    transform: scale(0);
+    transition: all 0.3s;
+    border-radius: 50%;
+    filter: blur(10px);
+}
+
+#ui-datepicker-div {
+    z-index: 10 !important;
+}
+.editBtn:hover::before {
+    transform: scale(1);
+}
+.editBtn:hover {
+    box-shadow: 0px 5px 10px rgba(0, 0, 0, 0.336);
+}
+
+.editBtn svg {
+    height: 13px;
+    fill: white;
+    z-index: 3;
+    transition: all 0.2s;
+    transform-origin: bottom;
+}
+.editBtn:hover svg {
+    transform: rotate(-15deg) translateX(5px);
+}
+
+.editBtn::after {
+    content: "";
+    width: 25px;
+    height: 1.5px;
+    position: absolute;
+    bottom: 9px;
+    left: -5px;
+    background-color: white;
+    border-radius: 2px;
+    z-index: 2;
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.5s ease-out;
+}
+.editBtn:hover::after {
+    transform: scaleX(1);
+    left: -10px;
+    transform-origin: right;
+}
+
+/* From Uiverse.io by vinodjangid07 */
+.bin-button {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    width: 30px;
+    height: 30px;
+    border-radius: 10px;
+    background-color: rgb(255, 95, 95);
+    cursor: pointer;
+    border: 2px solid rgb(255, 201, 201);
+    transition-duration: 0.3s;
+    position: relative;
+    overflow: hidden;
+}
+.bin-bottom {
+    width: 12px;
+    z-index: 2;
+}
+.bin-top {
+    width: 15px;
+    transform-origin: right;
+    transition-duration: 0.3s;
+    z-index: 2;
+}
+.bin-button:hover .bin-top {
+    transform: rotate(45deg);
+}
+.bin-button:hover {
+    background-color: rgb(255, 0, 0);
+}
+.bin-button:active {
+    transform: scale(0.9);
+}
+.garbage {
+    position: absolute;
+    width: 10px;
+    height: auto;
+    z-index: 1;
+    opacity: 0;
+    transition: all 0.3s;
+}
+.bin-button:hover .garbage {
+    animation: throw 0.4s linear;
+}
+
+.select2-container .select2-selection--single {
+    height: 38px;
+}
+
+.ui.pagination.menu .active.item {
+    padding: 0.5em 1em;
+}
+
+.ui.celled.table > tbody > tr.selected > td,
+.ui.celled.table > tbody > tr.selected > th,
+.ui.celled.table > tfoot > tr.selected > td,
+.ui.celled.table > tfoot > tr.selected > th,
+.ui.celled.table > thead > tr.selected > th,
+.ui.celled.table > tr.selected > td,
+.ui.celled.table > tr.selected > th {
+    border-left: none;
+}
+
+.select2-container--default
+    .select2-selection--single
+    .select2-selection__rendered {
+    line-height: 38px;
+    color: #697a8d;
+}
+
+.select2-container--default .select2-selection--single,
+.select2-container .select2-selection--multiple {
+    border: 1px solid #d9dee3;
+}
+
+.select2-container .select2-selection--multiple {
+    min-height: 38px;
+}
+
+.select2-container--default
+    .select2-selection--single
+    .select2-selection__arrow {
+    height: 38px;
+}
+
+/* #material th:not(:first-child),
+#material td:not(:first-child) {
+    min-width: 150px;
+    max-width: unset;
+    text-align: center;
+} */
+
+#datatable th:not(:first-child),
+#datatable td:not(:first-child) {
+    min-width: 80px;
+    max-width: unset;
+    text-align: center;
+}
+
+td,
+th {
+    font-size: 13px;
+}
+
+#datatable2 th:not(:first-child),
+#datatable2 td:not(:first-child) {
+    min-width: 80px;
+    max-width: unset;
+    text-align: center;
+}
+
+#datalist th:not(:first-child),
+#datalist td:not(:first-child) {
+    min-width: 80px;
+    max-width: unset;
+    text-align: center;
+}
+
+#dataOrder th:not(:first-child),
+#dataOrder td:not(:first-child) {
+    min-width: 150px;
+    max-width: unset;
+    text-align: center;
+}
+
+/* #datatable2 th:not(:first-child),
+#datatable2 td:not(:first-child) {
+    min-width: 50px;
+    max-width: unset;
+    text-align: center;
+} */
+
+/* .layout-page {
+    background-color: bisque;
+} */
+
+.rub-row.editing {
+    background-color: #c0f9c0 !important;
+}
+.menu .app-brand.demo {
+    height: 90px;
+}
+
+/* table.dataTable.table > tbody > .no-select {
+    cursor: not-allowed;
+    background-color: #d7d7d7;
+} */
+th {
+    text-align: center !important;
+}
+
+input[readonly] {
+    background-color: #e8e8e8 !important;
+    color: #000;
+    border: 1px solid #dfe0e2;
+    user-select: none;
+}
+
+.warehouses {
+    display: grid;
+    width: fit-content;
+    grid-template-columns: repeat(6, 150px);
+    grid-auto-rows: 50px;
+    grid-auto-flow: column-reverse;
+    gap: 3px;
+    direction: ltr;
+}
+
+.grid-areas {
+    display: grid;
+    width: 100% !important;
+    grid-template-columns: repeat(5, 1fr);
+    justify-content: center;
+    align-items: center;
+    width: fit-content;
+    gap: 10px;
+    text-align: center;
+    margin-bottom: 30px;
+}
+
+table.dataTable tbody tr > .dtfc-fixed-start,
+table.dataTable tbody tr > .dtfc-fixed-end {
+    z-index: 1;
+    background-color: inherit !important;
+}
+
+table.dataTable.table > tbody > tr.no-select.pe-none {
+    background-color: rgb(233 232 231);
+}
+
+table.dataTable.table > tbody > tr {
+    background-color: #fff;
+}
+
+.area-item {
+    grid-column: span 1;
+    /* background-color: #898585; */
+    height: 100%;
+    padding: 10px;
+    color: #fff;
+    font-size: 13px;
+}
+
+.area-item.active {
+    background-color: #00af1c;
+}
+
+.ui.table td,
+.ui.table th {
+    transition: unset;
+}
+
+.grid-item {
+    background-color: rgb(209, 236, 245);
+    border: 1px solid #000;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    color: #000;
+    direction: ltr;
+    cursor: pointer;
+    text-align: center;
+    position: relative;
+}
+
+.content {
+    position: absolute;
+    top: 0;
+    left: 0;
+    font-size: 10px;
+    font-weight: bold;
+    color: #000000;
+}
+
+#timeInput,
+#timeInputt {
+    background-color: transparent !important;
+}
+
+.grid-item:hover {
+    background-color: rgb(15, 186, 243);
+    cursor: cursor;
+}
+
+.grid-item.occupied {
+    background-color: rgb(199, 137, 2);
+    color: #fff;
+}
+
+.form-control:disabled,
+.form-control[readonly] {
+    background-color: unset;
+    cursor: pointer;
+}
+
+.stock-wrap .grid-item.occupied {
+    cursor: not-allowed;
+    /* pointer-events: none; */
+}
+
+.grid-item.occupied span {
+    font-size: 10px;
+}
+
+.warehouse-container {
+    overflow-x: auto;
+}
+
+#wareModal span.select2.select2-container.select2-container--default {
+    width: 100% !important;
+}
+
+.stock-wrap {
+    position: absolute;
+    top: 0;
+    z-index: 1000;
+    width: 100%;
+    padding: 50px;
+    /* background-color: #000; */
+    background-color: #00000090;
+    backdrop-filter: blur(10px);
+    transform: scale(0);
+    opacity: 0;
+    /* transition: 0.5s ease; */
+    @media (max-width: 900px) {
+        padding: 20px;
+    }
+}
+
+.stock-wrap.active {
+    transform: scale(1);
+    opacity: 1;
+}
+
+.wares-stock .tab-content {
+    width: fit-content;
+    @media (max-width: 900px) {
+        width: 100%;
+    }
+}
+
+.close {
+    position: absolute;
+    font-size: 50px;
+    color: #fff;
+    top: 0;
+    right: 50px;
+    cursor: pointer;
+}
+
+.ware-form .cus-input {
+    padding: 0.4375rem 0.875rem;
+    font-size: 0.9375rem;
+    font-weight: 400;
+    line-height: 1.53;
+    color: #697a8d;
+    background-color: #fff;
+    background-clip: padding-box;
+    border: 1px solid #d9dee3;
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    appearance: none;
+    border-radius: 0.375rem;
+    transition: border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out;
+}
+
+.stock-wrap .grid-item.occupied {
+    cursor: not-allowed;
+}
+
+/* #datatable2_wrapper {
+    max-height: 500px;
+    overflow-y: auto;
+} */
+
+@keyframes throw {
+    from {
+        transform: translate(-400%, -700%);
+        opacity: 0;
+    }
+    to {
+        transform: translate(0%, 0%);
+        opacity: 1;
+    }
+}
+
+.delivery_dates.row {
+    border: 1px solid;
+    padding: 10px;
+    margin-top: 10px;
+    background: #fff;
+    border-radius: 10px;
+}
+
+@media (max-width: 600px) {
+    .grid-areas {
+        grid-template-columns: repeat(3, 1fr);
+    }
+
+    .function-btns {
+        margin-top: 20px;
+    }
+
+    .ui.unstackable.pagination.menu {
+        flex-wrap: wrap;
+        font-size: 12px;
+    }
+
+    .heat-wrapper .button-group {
+        position: unset;
+    }
+}

@@ -1,0 +1,108 @@
+<html>
+    <head>
+        <meta charset="utf-8" />
+        <meta
+            name="viewport"
+            content="initial-scale=1, maximum-scale=1, user-scalable=no"
+        />
+        <title>
+            ArcGIS Maps SDK for JavaScript Tutorials: Add a point, line, and
+            polygon
+        </title>
+        <style>
+            html,
+            body,
+            #viewDiv {
+                padding: 0;
+                margin: 0;
+                height: 100%;
+                width: 100%;
+            }
+        </style>
+        <link
+            rel="stylesheet"
+            href="https://js.arcgis.com/4.30/esri/themes/light/main.css"
+        />
+        <script src="https://js.arcgis.com/4.30/"></script>
+        <script>
+            require([
+                "esri/config",
+                "esri/Map",
+                "esri/views/MapView",
+
+                "esri/Graphic",
+                "esri/layers/GraphicsLayer",
+            ], function (esriConfig, Map, MapView, Graphic, GraphicsLayer) {
+                esriConfig.apiKey =
+                    "AAPTxy8BH1VEsoebNVZXo8HurDs1kQ5vbKAHvsE3B9KD4t-d3nF77nCALSneaEG5wv6pPxfnmSSwRNVj5RYDxh-NSY6kY61-koCf-nGpu20zZIvrAfcBruKy1GXKApQNYYmqKWO-1aBxXyf-NLKjUWzXqs2jsblI4X4Mof4SkLwedqJCKv0tpIZNHnQOzSmrO4hcIf9WD_sX1TWcI9x1nxXVyHvKkbCgZCOfH0_dkl_twjr8VpZ3UxLXUO1yEAUID_p1AT1_OMXe7RFT";
+
+                const map = new Map({
+                    basemap: "satellite", // basemap styles service
+                });
+
+                console.log(esriConfig.apiKey);
+
+                const view = new MapView({
+                    map: map,
+                    center: [104.677157, 13.245703], //Longitude, latitude
+                    zoom: 13,
+                    container: "viewDiv",
+                });
+
+                const graphicsLayer = new GraphicsLayer();
+                map.add(graphicsLayer);
+
+                // Create a polygon geometry
+                const polygon = {
+                    type: "polygon",
+                    rings: [
+                        [104.581406, 13.199878],
+                        [104.581188, 13.198274],
+                        [104.581124, 13.197934],
+                        [104.581143, 13.197696],
+                        [104.581076, 13.197428],
+                        [104.580984, 13.197201],
+                        [104.580789, 13.195549],
+                        [104.583525, 13.195555],
+                        [104.583522, 13.200011],
+                        [104.581415, 13.200009],
+                        [104.581406, 13.199878],
+                    ],
+                };
+
+                const simpleFillSymbol = {
+                    type: "simple-fill",
+                    color: [227, 139, 79, 0.8], // Orange, opacity 80%
+                    outline: {
+                        color: [255, 255, 255],
+                        width: 1,
+                    },
+                };
+
+                const popupTemplate = {
+                    title: "{Name}",
+                    content: "{Description}",
+                };
+                const attributes = {
+                    Name: "Graphic",
+                    Description: "I am a polygon",
+                };
+
+                const polygonGraphic = new Graphic({
+                    geometry: polygon,
+                    symbol: simpleFillSymbol,
+                });
+                graphicsLayer.add(polygonGraphic);
+            });
+        </script>
+    </head>
+    <body>
+        <div id="viewDiv"></div>
+    </body>
+</html>
+
+<!-- {"type": "Polygon", "coordinates": [[[104.581406, 13.199878], [104.581188,
+13.198274], [104.581124, 13.197934], [104.581143, 13.197696], [104.581076,
+13.197428], [104.580984, 13.197201], [104.580789, 13.195549], [104.583525,
+13.195555], [104.583522, 13.200011], [104.581415, 13.200009], [104.581406,
+13.199878]]]}}]} -->
