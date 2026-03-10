@@ -3,15 +3,15 @@
 namespace App\Http\Controllers\AdminGarden;
 
 use App\Http\Controllers\Controller;
-use App\Models\ModelGarden\ActionHistory;
-use App\Models\ModelGarden\GenTask;
-use App\Models\ModelGarden\InventoryStock;
-use App\Models\ModelGarden\Product;
-use App\Models\ModelGarden\TaskProductProposal;
-use App\Models\ModelGarden\TaskProductProposalProduct;
-use App\Models\ModelGarden\UnitOfMeasure;
-use App\Models\ModelGarden\WareHouse;
-use App\Models\ModelGarden\Work;
+use App\Models\ActionHistory;
+use App\Models\GenTask;
+use App\Models\InventoryStock;
+use App\Models\Product;
+use App\Models\TaskProductProposal;
+use App\Models\TaskProductProposalProduct;
+use App\Models\UnitOfMeasure;
+use App\Models\WareHouseGD;
+use App\Models\Work;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -29,8 +29,17 @@ class WorkProposalsController extends Controller
             $all_workps = TaskProductProposal::with('task', 'creator')
                 ->orderBy('id', 'desc');
 
-            $start = $request->input('start_date');
-            $end   = $request->input('end_date');
+            $start  = $request->input('start_date');
+            $end    = $request->input('end_date');
+            $status = $request->input('status');
+
+            if ($status && $status !== 'all') {
+                if ($status === 'pending') {
+                    $all_workps->where('status', '!=', 'Duyệt');
+                } elseif ($status === 'completed') {
+                    $all_workps->where('status', 'Duyệt');
+                }
+            }
 
             if ($start && $end) {
                 $startDT = Carbon::parse($start)->startOfDay();
@@ -106,7 +115,7 @@ class WorkProposalsController extends Controller
     }
     public function add(Request $request)
     {
-        $warehouses = WareHouse::where('id', 1)->get(['id', 'name']);
+        $warehouses = WareHouseGD::where('id', 1)->get(['id', 'name']);
         // $units = UnitOfMeasure::all();   // không cần trong view này
         // $products = Product::all();      // bỏ, vì sẽ lấy từ stock theo kho
         $works = Work::all();
@@ -117,7 +126,7 @@ class WorkProposalsController extends Controller
 
     public function addProposal($taskID)
     {
-        $warehouses = WareHouse::all();
+        $warehouses = WareHouseGD::all();
         $units = UnitOfMeasure::all();
         $products = Product::all();
         $works = Work::all();
@@ -246,7 +255,7 @@ class WorkProposalsController extends Controller
     }
     public function edit($id)
     {
-        $warehouses = WareHouse::where('id', 1)->get(['id', 'name']);
+        $warehouses = WareHouseGD::where('id', 1)->get(['id', 'name']);
         $proposal   = TaskProductProposal::with('creator', 'task', 'proposalProducts')->findOrFail($id);
         $works      = Work::all();
         $gentasks   = GenTask::where('type', 1)->get();
@@ -381,7 +390,7 @@ class WorkProposalsController extends Controller
         }
 
         return DB::transaction(function () use ($request, $id) {
-            /** @var \App\Models\ModelGarden\TaskProductProposal $proposal */
+            /** @var \App\Models\TaskProductProposal $proposal */
             $proposal = TaskProductProposal::lockForUpdate()->find($id);
             if (!$proposal) {
                 return back()->with('error', 'Đề xuất không tồn tại');
@@ -513,7 +522,7 @@ class WorkProposalsController extends Controller
 
         try {
             return DB::transaction(function () use ($request) {
-                /** @var \App\Models\ModelGarden\TaskProductProposal $proposal */
+                /** @var \App\Models\TaskProductProposal $proposal */
                 $proposal = TaskProductProposal::lockForUpdate()->find($request->id);
 
                 if (!$proposal) {

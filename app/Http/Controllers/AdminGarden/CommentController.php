@@ -3,12 +3,12 @@
 namespace App\Http\Controllers\AdminGarden;
 
 use App\Http\Controllers\Controller;
-use App\Models\ModelGarden\ActionHistory;
-use App\Models\ModelGarden\Evaluate;
-use App\Models\ModelGarden\GenTask;
-use App\Models\ModelGarden\Plot;
-use App\Models\ModelGarden\Team;
-use App\Models\ModelGarden\Worker;
+use App\Models\ActionHistory;
+use App\Models\Evaluate;
+use App\Models\GenTask;
+use App\Models\PlotGD;
+use App\Models\Team;
+use App\Models\Worker;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -20,10 +20,10 @@ class CommentController extends Controller
 {
     public function index(Request $request)
     {
-        $plots = Plot::all();
+        $plots = PlotGD::all();
         $teams = Team::all();
         $user = Auth::user();
-        /** @var \App\Models\ModelGarden\User $user */
+        /** @var \App\Models\User $user */
         $workers = Worker::query()
             ->when(!$user->hasRole('Admin'), fn($q) => $q->where('user_id', $user->id))
             ->get();

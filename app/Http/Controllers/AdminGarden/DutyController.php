@@ -3,9 +3,9 @@
 namespace App\Http\Controllers\AdminGarden;
 
 use App\Http\Controllers\Controller;
-use App\Models\ModelGarden\ActionHistory;
+use App\Models\ActionHistory;
 use Illuminate\Http\Request;
-use App\Models\ModelGarden\Duty;
+use App\Models\Duty;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Session;
 use Yajra\DataTables\DataTables;

@@ -1,7 +1,8 @@
 <?php
 
-namespace App\Models\ModelGarden;
+namespace App\Models;
 
+use App\Models\User as ModelsUser;
 use App\ModelsModelGarden\User;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -21,7 +22,7 @@ class LoginHistory extends Model implements Auditable
 
     public function user()
     {
-        return $this->belongsTo(User::class);
+        return $this->belongsTo(ModelsUser::class);
     }
     public function getAuditData(): array
     {

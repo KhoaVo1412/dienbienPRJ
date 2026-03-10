@@ -3,10 +3,10 @@
 namespace App\Http\Controllers\AdminGarden;
 
 use App\Http\Controllers\Controller;
-use App\Models\ModelGarden\ActionHistory;
-use App\Models\ModelGarden\Category;
-use App\Models\ModelGarden\UnitOfMeasure;
-use App\Models\ModelGarden\WareHouse;
+use App\Models\ActionHistory;
+use App\Models\Category;
+use App\Models\UnitOfMeasure;
+use App\Models\WareHouseGD;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Session;
@@ -16,9 +16,9 @@ class WarehousesController extends Controller
 {
     public function index(Request $request)
     {
-        $warehouses = WareHouse::all();
+        $warehouses = WareHouseGD::all();
 
-        $all_warehouses = WareHouse::all();
+        $all_warehouses = WareHouseGD::all();
         // dd($all_warehouses);
         if ($request->ajax()) {
             return DataTables::of($all_warehouses)
@@ -84,8 +84,8 @@ class WarehousesController extends Controller
             'code' => 'required',
             'status' => 'nullable',
         ]);
-        // $existingWareHouse = WareHouse::where('farm_name', $request->farm_name)->first();
-        $existingCode = WareHouse::where('code', $request->code)->first();
+        // $existingWareHouse = WareHouseGD::where('farm_name', $request->farm_name)->first();
+        $existingCode = WareHouseGD::where('code', $request->code)->first();
 
         if ($existingCode) {
             return redirect()->back()->with(['error' => 'Mã kho này đã tồn tại!']);
@@ -98,8 +98,8 @@ class WarehousesController extends Controller
         // $prefix = '#' . $farmNameSlug . '_';
         // do {
         //     $randomCode = $prefix . rand(100, 999);
-        // } while (WareHouse::where('farm_code', $randomCode)->exists());
-        WareHouse::create([
+        // } while (WareHouseGD::where('farm_code', $randomCode)->exists());
+        WareHouseGD::create([
             'name' => $request->name,
             'code' => $request->code,
             'status' => $request->status ?? 'Hoạt động',
@@ -115,18 +115,18 @@ class WarehousesController extends Controller
     }
     public function edit($id)
     {
-        $warehouses = WareHouse::find($id);
+        $warehouses = WareHouseGD::find($id);
         return view('warehouses.edit_warehouses', compact('warehouses'));
     }
     public function update(Request $request, $id)
     {
-        $existingWareHouse = WareHouse::where('name', $request->name)->where('id', '!=', $id)->first();
+        $existingWareHouse = WareHouseGD::where('name', $request->name)->where('id', '!=', $id)->first();
 
         if ($existingWareHouse) {
             return redirect()->back()->with(['error' => 'Tên kho này đã tồn tại!']);
         }
 
-        $existingWareHouse = WareHouse::where(function ($query) use ($request, $id) {
+        $existingWareHouse = WareHouseGD::where(function ($query) use ($request, $id) {
             $query->where('name', $request->name)
                 ->orWhere('code', $request->code);
         })->where('id', '!=', $id)->first();
@@ -139,7 +139,7 @@ class WarehousesController extends Controller
                 return redirect()->back()->with(['error' => 'Mã kho này đã tồn tại!']);
             }
         }
-        $warehouses = WareHouse::find($id);
+        $warehouses = WareHouseGD::find($id);
         if (!$warehouses) {
             return redirect()->back()->with('error', 'Kho không tồn tại');
         }
@@ -163,7 +163,7 @@ class WarehousesController extends Controller
     }
     public function destroy($id)
     {
-        $warehouses = WareHouse::find($id);
+        $warehouses = WareHouseGD::find($id);
         $warehouses->delete();
         Session::put('message', 'Xóa thành công.');
         return redirect()->back();
@@ -175,7 +175,7 @@ class WarehousesController extends Controller
             'ids.*' => 'integer',
         ]);
 
-        $warehouses = WareHouse::whereIn('id', $request->ids)->get();
+        $warehouses = WareHouseGD::whereIn('id', $request->ids)->get();
 
         foreach ($warehouses as $farm) {
             $farm->status = ($farm->status === 'Hoạt động') ? 'Không hoạt động' : 'Hoạt động';
@@ -189,9 +189,9 @@ class WarehousesController extends Controller
             'ids' => 'required|array',
             'ids.*' => 'integer',
         ]);
-        $warehousesToDelete = WareHouse::whereIn('id', $request->ids)->get();
+        $warehousesToDelete = WareHouseGD::whereIn('id', $request->ids)->get();
 
-        WareHouse::whereIn('id', $request->ids)->delete();
+        WareHouseGD::whereIn('id', $request->ids)->delete();
 
         foreach ($warehousesToDelete as $farm) {
             ActionHistory::create([
@@ -208,7 +208,7 @@ class WarehousesController extends Controller
     }
     public function toggleStatus(Request $request)
     {
-        $farm = WareHouse::find($request->id);
+        $farm = WareHouseGD::find($request->id);
         if ($farm) {
             $farm->status = $farm->status == 'Hoạt động' ? 'Không hoạt động' : 'Hoạt động';
             $farm->save();
@@ -403,7 +403,7 @@ class WarehousesController extends Controller
 
     public function index_c(Request $request)
     {
-        $warehouses = WareHouse::all();
+        $warehouses = WareHouseGD::all();
         $categories = Category::with('warehouse')->orderBy('id', 'desc')->get();
         // dd($all_categories);
         if ($request->ajax()) {
@@ -496,7 +496,7 @@ class WarehousesController extends Controller
     }
     public function edit_c($id)
     {
-        $warehouses = WareHouse::all();
+        $warehouses = WareHouseGD::all();
         $categories = Category::find($id);
         $allCategories = Category::where('id', '!=', $categories->id)->get();
         return view('category.edit_categories', compact('categories', 'warehouses', 'allCategories'));

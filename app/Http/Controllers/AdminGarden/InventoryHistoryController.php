@@ -3,10 +3,10 @@
 namespace App\Http\Controllers\AdminGarden;
 
 use App\Http\Controllers\Controller;
-use App\Models\ModelGarden\InventoryTransaction;
-use App\Models\ModelGarden\Picking;
-use App\Models\ModelGarden\Product;
-use App\Models\ModelGarden\WareHouse;
+use App\Models\InventoryTransaction;
+use App\Models\Picking;
+use App\Models\Product;
+use App\Models\WareHouseGD;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Yajra\DataTables\Facades\DataTables;
@@ -16,7 +16,7 @@ class InventoryHistoryController extends Controller
     public function index(Request $request)
     {
         return view('repost', [
-            'warehouses' => WareHouse::orderBy('name')->get(),
+            'warehouses' => WareHouseGD::orderBy('name')->get(),
             'products'   => Product::orderBy('name')->get(),
         ]);
     }
@@ -79,7 +79,7 @@ class InventoryHistoryController extends Controller
             ->addColumn('display_type', function ($row) {
                 if ($row->type === 'export') return 'Xuất';
                 $isHarvest = $row->type === 'import'
-                    && $row->reference_type === \App\Models\ModelGarden\Picking::class
+                    && $row->reference_type === \App\Models\Picking::class
                     && optional($row->reference)->type === 'Khai thác';
                 return $isHarvest ? 'Khai thác' : 'Nhập';
             })

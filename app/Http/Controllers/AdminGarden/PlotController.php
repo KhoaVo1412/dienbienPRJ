@@ -3,12 +3,13 @@
 namespace App\Http\Controllers\AdminGarden;
 
 use App\Http\Controllers\Controller;
-use App\Models\ModelGarden\ActionHistory;
-use App\Models\ModelGarden\ApiKey;
-use App\Models\ModelGarden\Garden;
-use App\Models\ModelGarden\Plant;
-use App\Models\ModelGarden\Plot;
-use App\Models\ModelGarden\Variety;
+use App\Models\ActionHistory;
+use App\Models\ApiKey;
+use App\Models\Garden;
+use App\Models\Plant;
+use App\Models\PlotGD;
+use App\Models\Variety;
+use App\Models\Rubber;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Auth;
@@ -22,7 +23,7 @@ use Yajra\DataTables\DataTables;
 
 class PlotController extends Controller
 {
-    public function exportReport(Plot $plot)
+    public function exportReport(PlotGD $plot)
     {
         $plants = $plot->plants()->with('variety')->get();
         $diseaseStats = $plot->plants()
@@ -72,7 +73,7 @@ class PlotController extends Controller
         $fileName = "bao-cao-lo-{$plot->plotCode}.xlsx";
         return Excel::download($exportData, $fileName);
     }
-    public function statsByPlot(Plot $plot)
+    public function statsByPlot(PlotGD $plot)
     {
         $plants = Plant::where('plotID', $plot->id)
             ->whereNotNull('lat')->whereNotNull('lng')
@@ -128,7 +129,15 @@ class PlotController extends Controller
     }
     public function overview()
     {
-        $all_plots = Plot::with('garden')->withCount('plants')->orderBy('id', 'desc')->get();
+        $all_plots = PlotGD::with('garden')->withCount('plants')->orderBy('id', 'desc')->get();
+
+        $productions = Rubber::select('ten_lo', DB::raw('SUM(dry_weight) as total_prod'))
+            ->groupBy('ten_lo')
+            ->pluck('total_prod', 'ten_lo');
+        
+        foreach ($all_plots as $plot) {
+             $plot->setAttribute('production', $productions[$plot->plotName] ?? 0);
+        }
 
         $apikeys = ApiKey::first()->token_key;
         // dd($apikeys);
@@ -170,7 +179,7 @@ class PlotController extends Controller
     {
         $apikeys = ApiKey::first()->token_key;
         $gardens = Garden::all();
-        $all_plots = Plot::with('garden')->withCount('plants')->orderBy('id', 'desc')->get();
+        $all_plots = PlotGD::with('garden')->withCount('plants')->orderBy('id', 'desc')->get();
         // dd($apikeys);
         if ($request->ajax()) {
             return DataTables::of($all_plots)
@@ -237,7 +246,7 @@ class PlotController extends Controller
     public function add()
     {
         // $gardens = Garden::all();
-        $totalPlants = Plot::withCount('plants')->get()->sum('plants_count');
+        $totalPlants = PlotGD::withCount('plants')->get()->sum('plants_count');
 
         return view('plots.add_plots', compact('totalPlants'));
     }
@@ -460,7 +469,7 @@ class PlotController extends Controller
             $plotCode = trim($plotCode, '.');
 
             // Chống trùng theo plotName / plotCode
-            $dup = Plot::where('plotName', $request->plotName)
+            $dup = PlotGD::where('plotName', $request->plotName)
                 ->orWhere('plotCode', $plotCode)
                 ->first();
             if ($dup) {
@@ -526,8 +535,8 @@ class PlotController extends Controller
                     $plotData['lat'],
                     $plotData['lng']
                 );
-                /** @var Plot $plot */
-                $plot = Plot::create($plotData);
+                /** @var PlotGD $plot */
+                $plot = PlotGD::create($plotData);
 
                 // === Sinh cây từ mapJs (nếu có) ===
                 if ($plantCount > 0) {
@@ -596,7 +605,7 @@ class PlotController extends Controller
     public function edit($id)
     {
         // $gardens = Garden::all();
-        $plots = Plot::find($id);
+        $plots = PlotGD::find($id);
         $totalPlants = $plots->plants()->count();
         return view('plots.edit_plots', compact('plots', 'totalPlants'));
     }
@@ -658,7 +667,7 @@ class PlotController extends Controller
             'chu_thich.max' => 'Chú thích không được vượt quá 1000 ký tự.',
         ]);
 
-        $plot = Plot::find($id);
+        $plot = PlotGD::find($id);
 
         if (!$plot) {
             return redirect()->back()->with('error', 'Lô không tồn tại');
@@ -705,7 +714,7 @@ class PlotController extends Controller
 
     public function destroy($id)
     {
-        $plots = Plot::find($id);
+        $plots = PlotGD::find($id);
         $plots->delete();
         Session::put('message', 'Xóa thành công.');
         return redirect()->back();
@@ -717,7 +726,7 @@ class PlotController extends Controller
             'ids.*' => 'integer',
         ]);
 
-        $plots = Plot::whereIn('id', $request->ids)->get();
+        $plots = PlotGD::whereIn('id', $request->ids)->get();
 
         foreach ($plots as $p) {
             $p->status = ($p->status === 'Hoạt động') ? 'Không hoạt động' : 'Hoạt động';
@@ -731,15 +740,15 @@ class PlotController extends Controller
             'ids' => 'required|array',
             'ids.*' => 'integer',
         ]);
-        $plotsToDelete = Plot::whereIn('id', $request->ids)->get();
+        $plotsToDelete = PlotGD::whereIn('id', $request->ids)->get();
 
-        Plot::whereIn('id', $request->ids)->delete();
+        PlotGD::whereIn('id', $request->ids)->delete();
 
         foreach ($plotsToDelete as $p) {
             ActionHistory::create([
-                'user_id' => Auth::id(),  // ID của người thực hiện hành động
-                'action_type' => 'delete',  // Loại hành động "delete"
-                'model_type' => 'Plot',  // Model "Plot"
+                'user_id' => Auth::id(),
+                'action_type' => 'delete',
+                'model_type' => 'Plot',
                 'details' => "Đã xóa lô: " . $p->plotName . " với mã: " . $p->plotCode,
             ]);
         }
@@ -750,7 +759,7 @@ class PlotController extends Controller
     }
     public function toggleStatus(Request $request)
     {
-        $plot = Plot::find($request->id);
+        $plot = PlotGD::find($request->id);
         if ($plot) {
             $plot->status = $plot->status == 'Hoạt động' ? 'Không hoạt động' : 'Hoạt động';
             $plot->save();

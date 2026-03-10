@@ -3,11 +3,11 @@
 namespace App\Http\Controllers\AdminGarden;
 
 use App\Http\Controllers\Controller;
-use App\Models\ModelGarden\ActionHistory;
-use App\Models\ModelGarden\Category;
-use App\Models\ModelGarden\Product;
-use App\Models\ModelGarden\UnitOfMeasure;
-use App\Models\ModelGarden\WareHouse;
+use App\Models\ActionHistory;
+use App\Models\Category;
+use App\Models\Product;
+use App\Models\UnitOfMeasure;
+use App\Models\WareHouseGD;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Session;
@@ -18,7 +18,7 @@ class ListMaterialController extends Controller
     public function index(Request $request)
     {
         $units = UnitOfMeasure::all();
-        $warehouses = WareHouse::all();
+        $warehouses = WareHouseGD::all();
         $categories = Category::all();
         $all_products = Product::with(['unit', 'category'])->orderBy('id', 'desc')->get();
 
@@ -111,7 +111,7 @@ class ListMaterialController extends Controller
     }
     public function edit($id)
     {
-        $warehouses = WareHouse::all();
+        $warehouses = WareHouseGD::all();
         $categories = Category::all();
         $units = UnitOfMeasure::all();
         $products = Product::find($id);

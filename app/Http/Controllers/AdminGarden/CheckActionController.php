@@ -3,7 +3,7 @@
 namespace App\Http\Controllers\AdminGarden;
 
 use App\Http\Controllers\Controller;
-use App\Models\ModelGarden\ActionHistory;
+use App\Models\ActionHistory;
 use Illuminate\Http\Request;
 use Yajra\DataTables\Facades\DataTables;
 

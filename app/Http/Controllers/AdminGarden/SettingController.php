@@ -3,13 +3,13 @@
 namespace App\Http\Controllers\AdminGarden;
 
 use App\Http\Controllers\Controller;
-use App\Models\ModelGarden\ActionHistory;
-use App\Models\ModelGarden\ApiKey;
-use App\Models\ModelGarden\AppMap;
-use App\Models\ModelGarden\Posts;
-use App\Models\ModelGarden\PostLogin;
-use App\Models\ModelGarden\Runtimes;
-use App\Models\ModelGarden\Webmap;
+use App\Models\ActionHistory;
+use App\Models\ApiKey;
+use App\Models\AppMap;
+use App\Models\Posts;
+use App\Models\PostLogin;
+use App\Models\Runtimes;
+use App\Models\Webmap;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\ValidationException;
@@ -23,15 +23,15 @@ class SettingController extends Controller
             session(['active_menu' => 'settings']); // Chỉ reset nếu chưa có giá trị
         }
 
-        $posts = Posts::first() ?? Posts::create(['title' => 'Cao su Hòa Bình QR - Phần mềm truy xuất nguồn gốc sản phẩm', 'desc' => 'CAO SU BÌNH LONG']);
+        $posts = Posts::first() ?? Posts::create(['title' => 'Cao su ĐIỆN BIÊN QR - Phần mềm truy xuất nguồn gốc sản phẩm', 'desc' => 'CAO SU BÌNH LONG']);
         $tokens = ApiKey::first() ?? ApiKey::create(['token_key' => '']);
         $appmaps = AppMap::first() ?? AppMap::create(['appMap' => 'https://horuco.maps.arcgis.com/home/item.html?id=5ec8ed782e5146d1909f76e14e293059']);
-        $runtimes = Runtimes::first() ?? Runtimes::create(['runtime' => 'runtimelite,1000,rud5650463498,none,HC5X0H4AH5G7LMZ59025']);
+        // $runtimes = Runtimes::first() ?? Runtimes::create(['runtime' => 'runtimelite,1000,rud5650463498,none,HC5X0H4AH5G7LMZ59025']);
         $postlogin = PostLogin::first() ?? PostLogin::create([
-            'name' => 'HỆ THỐNG TRUY XUẤT NGUỒN GỐC CAO SU HÒA BÌNH',
+            'name' => 'HỆ THỐNG TRUY XUẤT NGUỒN GỐC CAO SU ĐIỆN BIÊN',
             'desc' => 'Hệ thống Truy xuất nguồn gốc cao su là một công nghệ hoặc nền tảng thông tin được thiết kế để theo dõi và quản lý chuỗi cung ứng của sản phẩm cao su, từ giai đoạn trồng trọt, thu hoạch, chế biến cho đến tiêu thụ sản phẩm cuối cùng. Mục tiêu của hệ thống này là tính minh bạch, độ tin cậy và sự an toàn của sản phẩm cao su trong suốt vòng đời của nó, đồng thời tuân thủ các quy định về môi trường và quy định EURD',
-            'company_name' => 'CÔNG TY CỔ PHẦN CAO SU HÒA BÌNH',
-            'commune_name' => 'Xã Hòa Bình – Xuyên Mộc – Bà Rịa Vũng Tàu',
+            'company_name' => 'CÔNG TY CỔ PHẦN CAO SU ĐIỆN BIÊN',
+            'commune_name' => 'Xã ĐIỆN BIÊN – Xuyên Mộc – Bà Rịa Vũng Tàu',
             'link' => 'http://www.horuco.com.vn/',
             'support' => 'Công ty TNHH Thái Hưng Infotech
 
@@ -39,9 +39,9 @@ class SettingController extends Controller
 
             Email: info@thaihunginfotech.com',
         ]);
-        $posts = Posts::first() ?? Posts::create(['title' => 'Cao su Hòa Bình QR - Phần mềm truy xuất nguồn gốc sản phẩm', 'desc' => 'CAO SU BÌNH LONG']);
+        $posts = Posts::first() ?? Posts::create(['title' => 'Cao su ĐIỆN BIÊN QR - Phần mềm truy xuất nguồn gốc sản phẩm', 'desc' => 'CAO SU BÌNH LONG']);
         $webmaps = Webmap::first();
-        return view("setting.index", compact('posts', 'webmaps', 'postlogin', 'tokens', 'appmaps', 'runtimes'));
+        return view("setting.index", compact('posts', 'webmaps', 'postlogin', 'tokens', 'appmaps'));
     }
     public function update(Request $request)
     {

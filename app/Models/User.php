@@ -2,9 +2,8 @@
 
 namespace App\Models;
 
-
-use App\Models\ModelGarden\Decompose;
-use App\Models\ModelGarden\Worker;
+use App\Models\Decompose;
+use App\Models\Worker;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
@@ -25,20 +24,13 @@ class User extends Authenticatable implements JWTSubject, Auditable
 
     // Thuộc tính để Model biết nó đang trỏ đến bảng nào (Mặc định là 'users')
     protected $table = 'users';
-
-    // Chỉ giữ lại phương thức auditExclude (cách làm chuẩn)
-    public function auditExclude()
-    {
-        return ['email_verified_at', 'password', 'remember_token', 'reset_password_token', 'reset_password_expired_at'];
-    }
-
     /**
      * The attributes that are mass assignable.
      *
      * @var array<int, string>
      */
 
-    // Loại bỏ protected $guard_name = 'web'; (Dư thừa)
+    protected $guard_name = 'web';
 
     protected $fillable = [
         'name',
@@ -47,9 +39,7 @@ class User extends Authenticatable implements JWTSubject, Auditable
         'remember_token',
     ];
 
-    // Loại bỏ protected $auditExclude = [...]; (Dư thừa vì đã có phương thức auditExclude())
 
-    // Phương thức bắt buộc của JWTSubject
     public function getJWTIdentifier()
     {
         return $this->getKey();
@@ -70,8 +60,6 @@ class User extends Authenticatable implements JWTSubject, Auditable
         'password',
         'remember_token',
     ];
-
-    // --- CÁC RELATIONSHIP KHÁC ---
 
     public function customer()
     {
@@ -100,26 +88,18 @@ class User extends Authenticatable implements JWTSubject, Auditable
         ];
     }
 
-    // =========================================================
-    // KHẮC PHỤC LỖI TRUY VẤN ROLESS_USER (Giữ logic cũ)
-    // =========================================================
-
     public function roless()
     {
-        // Sử dụng tên bảng Pivot THỰC TẾ và Khóa ngoại THỰC TẾ
         return $this->belongsToMany(
             Roless::class,
-            'role_user', // <-- Tên bảng Pivot THỰC TẾ
-            'user_id',   // <-- Khóa ngoại của User (Model này)
-            'role_id'    // <-- Khóa ngoại của Roless (Model đích)
+            'role_user',
+            'user_id',
+            'role_id'
         );
     }
 
     public function hasRoless($role)
     {
-        // Logic kiểm tra cũ
         return $this->roless()->where('name', $role)->exists();
     }
-
-    // =========================================================
 }

@@ -43,7 +43,7 @@
 
     </div>
 </form>
-</div>
+
 <div class="d-flex justify-content-end align-items-center">
     <a href="{{route('plots.create')}}">
         <button class="btn btn-info">Thêm mới</button>

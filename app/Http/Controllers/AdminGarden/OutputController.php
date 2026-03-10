@@ -3,13 +3,13 @@
 namespace App\Http\Controllers\AdminGarden;
 
 use App\Http\Controllers\Controller;
-use App\Models\ModelGarden\ActionHistory;
-use App\Models\ModelGarden\InventoryStock;
-use App\Models\ModelGarden\Invoice;
-use App\Models\ModelGarden\InvoiceProduct;
-use App\Models\ModelGarden\Product;
-use App\Models\ModelGarden\UnitOfMeasure;
-use App\Models\ModelGarden\WareHouse;
+use App\Models\ActionHistory;
+use App\Models\InventoryStock;
+use App\Models\Invoice;
+use App\Models\InvoiceProduct;
+use App\Models\Product;
+use App\Models\UnitOfMeasure;
+use App\Models\WareHouseGD;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -132,7 +132,7 @@ class OutputController extends Controller
             ];
         })->values()->toArray();
 
-        $warehouses = WareHouse::where('id', $warehouseId)->get();
+        $warehouses = WareHouseGD::where('id', $warehouseId)->get();
 
         $units = UnitOfMeasure::all();
 
@@ -231,7 +231,7 @@ class OutputController extends Controller
             ];
         })->values()->toArray();
 
-        $warehouse = WareHouse::select('id', 'name')->findOrFail($warehouseId);
+        $warehouse = WareHouseGD::select('id', 'name')->findOrFail($warehouseId);
 
         return view('outputs.edit_outputs', compact('outputs', 'warehouse', 'productsGrouped'));
     }

@@ -3,17 +3,17 @@
 namespace App\Http\Controllers\AdminGarden;
 
 use App\Http\Controllers\Controller;
-use App\Models\ModelGarden\ActionHistory;
-use App\Models\ModelGarden\DiseasePlant;
-use App\Models\ModelGarden\GenTask;
-use App\Models\ModelGarden\InventoryStock;
-use App\Models\ModelGarden\MaterialProposal;
-use App\Models\ModelGarden\Product;
-use App\Models\ModelGarden\TaskProductProposal;
-use App\Models\ModelGarden\MaterialProposalItem;
-use App\Models\ModelGarden\UnitOfMeasure;
-use App\Models\ModelGarden\WareHouse;
-use App\Models\ModelGarden\Work;
+use App\Models\ActionHistory;
+use App\Models\DiseasePlant;
+use App\Models\GenTask;
+use App\Models\InventoryStock;
+use App\Models\MaterialProposal;
+use App\Models\Product;
+use App\Models\TaskProductProposal;
+use App\Models\MaterialProposalItem;
+use App\Models\UnitOfMeasure;
+use App\Models\WareHouse;
+use App\Models\Work;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -25,7 +25,30 @@ class MaterialProposalController extends Controller
 {
     public function index(Request $request)
     {
-        $all_materialproposals = MaterialProposal::with('creator')->orderBy('id', 'desc')->get();
+        $query = MaterialProposal::with('creator')->orderBy('id', 'desc');
+
+        if ($request->has('status') && $request->status != '' && $request->status != 'all') {
+             if ($request->status == 'pending') {
+                 $query->whereIn('status', ['Chờ duyệt', 'Chưa duyệt']); // Handle potential variations
+             } elseif ($request->status == 'completed') {
+                 $query->where('status', 'Duyệt');
+             } elseif ($request->status == 'rejected') {
+                 $query->where('status', 'Từ chối');
+             } else {
+                 $query->where('status', $request->status);
+             }
+        }
+
+        if ($request->has('start_date') && $request->start_date != '') {
+            $query->whereDate('proposalDate', '>=', $request->start_date);
+        }
+
+        if ($request->has('end_date') && $request->end_date != '') {
+            $query->whereDate('proposalDate', '<=', $request->end_date);
+        }
+
+        $all_materialproposals = $query->get();
+
         if ($request->ajax()) {
             return DataTables::of($all_materialproposals)
                 ->addColumn('check', function ($row) {
@@ -84,6 +107,12 @@ class MaterialProposalController extends Controller
                     return $action;
                 })
                 ->rawColumns(['check', 'stt', 'proposaName', 'proposalDate', 'approvalDate', 'created_by', 'status', 'action'])
+                ->with([
+                    'allCount' => MaterialProposal::count(),
+                    'pendingCount' => MaterialProposal::whereIn('status', ['Chờ duyệt', 'Chưa duyệt'])->count(),
+                    'approvedCount' => MaterialProposal::where('status', 'Duyệt')->count(),
+                    'rejectedCount' => MaterialProposal::where('status', 'Từ chối')->count(),
+                ])
                 ->make(true);
         }
         return view('Dxcb.all_Cb');
@@ -309,17 +338,6 @@ class MaterialProposalController extends Controller
             'deleted_ids' => $request->ids
         ]);
     }
-    // public function toggleStatus(Request $request)
-    // {
-    //     $w = TaskProductProposal::find($request->id);
-    //     if ($w) {
-    //         $w->status = $w->status == 'Hoạt động' ? 'Không hoạt động' : 'Hoạt động';
-    //         $w->save();
-    //         return response()->json(['success' => true, 'status' => $w->status]);
-    //     } else {
-    //         return response()->json(['success' => false]);
-    //     }
-    // }
     public function toggleStatus(Request $request)
     {
         $request->validate([
@@ -328,7 +346,7 @@ class MaterialProposalController extends Controller
 
         try {
             return DB::transaction(function () use ($request) {
-                /** @var \App\Models\ModelGarden\TaskProductProposal $proposal */
+                /** @var \App\Models\TaskProductProposal $proposal */
                 $proposal = TaskProductProposal::lockForUpdate()->find($request->id);
 
                 if (!$proposal) {

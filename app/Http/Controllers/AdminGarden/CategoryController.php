@@ -3,9 +3,9 @@
 namespace App\Http\Controllers\AdminGarden;
 
 use App\Http\Controllers\Controller;
-use App\Models\ModelGarden\ActionHistory;
-use App\Models\ModelGarden\Category;
-use App\Models\ModelGarden\WareHouse;
+use App\Models\ActionHistory;
+use App\Models\Category;
+use App\Models\WareHouseGD;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Session;
@@ -15,7 +15,7 @@ class CategoryController extends Controller
 {
     public function index(Request $request)
     {
-        $warehouses = WareHouse::all();
+        $warehouses = WareHouseGD::all();
         $categories = Category::with('warehouse')->orderBy('id', 'desc')->get();
         // dd($all_categories);
         if ($request->ajax()) {
@@ -108,7 +108,7 @@ class CategoryController extends Controller
     }
     public function edit($id)
     {
-        $warehouses = WareHouse::all();
+        $warehouses = WareHouseGD::all();
         $categories = Category::find($id);
         $allCategories = Category::where('id', '!=', $categories->id)->get();
         return view('category.edit_categories', compact('categories', 'warehouses', 'allCategories'));

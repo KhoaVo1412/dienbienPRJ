@@ -3,11 +3,11 @@
 namespace App\Http\Controllers\AdminGarden;
 
 use App\Http\Controllers\Controller;
-use App\Models\ModelGarden\ActionHistory;
-use App\Models\ModelGarden\Duty;
-use App\Models\ModelGarden\Team;
-use App\Models\ModelGarden\User;
-use App\Models\ModelGarden\Worker;
+use App\Models\ActionHistory;
+use App\Models\Duty;
+use App\Models\Team;
+use App\Models\User;
+use App\Models\Worker;
 use Carbon\CarbonInterval;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
@@ -16,7 +16,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Session;
-use Spatie\Permission\Models\ModelGarden\Role;
+use Spatie\Permission\Models\Role;
 use Spatie\Permission\Models\Role as ModelsRole;
 use Yajra\DataTables\DataTables;
 

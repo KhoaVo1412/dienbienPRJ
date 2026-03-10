@@ -4,8 +4,8 @@ namespace App\Http\Controllers\AdminGarden;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
-use App\Models\ModelGarden\ActionHistory;
-use App\Models\ModelGarden\Diseases;
+use App\Models\ActionHistory;
+use App\Models\Diseases;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Session;
 use Yajra\DataTables\DataTables;

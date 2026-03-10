@@ -3,11 +3,11 @@
 namespace App\Http\Controllers\AdminGarden;
 
 use App\Http\Controllers\Controller;
-use App\Models\ModelGarden\ActionHistory;
-use App\Models\ModelGarden\FallentPlant;
-use App\Models\ModelGarden\Plant;
-use App\Models\ModelGarden\Plot;
-use App\Models\ModelGarden\Worker;
+use App\Models\ActionHistory;
+use App\Models\FallentPlant;
+use App\Models\Plant;
+use App\Models\PlotGD;
+use App\Models\Worker;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Session;
@@ -18,7 +18,7 @@ class TreesFelledController extends Controller
     public function index(Request $request)
     {
         $plants = Plant::all();
-        $plots = Plot::all();
+        $plots = PlotGD::all();
         $workers = Worker::all();
         // $fallentplants = FallentPlant::with(['plant.plot', 'worker'])->orderBy('id', 'desc')->get();
 

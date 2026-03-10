@@ -3,16 +3,16 @@
 namespace App\Http\Controllers\AdminGarden;
 
 use App\Http\Controllers\Controller;
-use App\Models\ModelGarden\ActionHistory;
-use App\Models\ModelGarden\Category;
-use App\Models\ModelGarden\InventoryStock;
-use App\Models\ModelGarden\Picking;
-use App\Models\ModelGarden\Product;
-use App\Models\ModelGarden\ProductPicking;
-use App\Models\ModelGarden\UnitOfMeasure;
-use App\Models\ModelGarden\User;
-use App\Models\ModelGarden\WareHouse;
-use App\Models\ModelGarden\Worker;
+use App\Models\ActionHistory;
+use App\Models\Category;
+use App\Models\InventoryStock;
+use App\Models\Picking;
+use App\Models\Product;
+use App\Models\ProductPicking;
+use App\Models\UnitOfMeasure;
+use App\Models\User;
+use App\Models\WareHouseGD;
+use App\Models\Worker;
 use App\Services\InventoryService;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
@@ -26,7 +26,7 @@ class PWareHouseController extends Controller
     public function index(Request $request)
     {
 
-        $warehouses = WareHouse::all();
+        $warehouses = WareHouseGD::all();
         $all_pwarehouses = Picking::with('productPickings.product', 'warehouse')->orderBy('id', 'desc')->get();
         if ($request->ajax()) {
 
@@ -112,6 +112,11 @@ class PWareHouseController extends Controller
                     return $action;
                 })
                 ->rawColumns(['check', 'code', 'stt', 'createDate', 'name', 'type', 'warehouseID', 'status', 'active', 'action'])
+                ->with([
+                    'allCount' => Picking::count(),
+                    'completedCount' => Picking::where('active', 'Hoàn thành')->count(),
+                    'pendingCount' => Picking::where('active', 'Chưa hoàn thành')->count(),
+                ])
                 ->make(true);
         }
         return view('pwarehouses.all_pwarehouses', compact('warehouses'));
@@ -330,7 +335,7 @@ class PWareHouseController extends Controller
         $products = Product::all();
         $units = UnitOfMeasure::all();
         $users = User::all();
-        $warehouses = WareHouse::all();
+        $warehouses = WareHouseGD::all();
         $workers = Worker::all();
         return view('pwarehouses.add_pwarehouses', compact('products', 'units', 'categories', 'users', 'warehouses', 'workers'));
     }
@@ -398,7 +403,7 @@ class PWareHouseController extends Controller
         $products = Product::all();
         $units = UnitOfMeasure::all();
         $users = User::all();
-        $warehouses = WareHouse::all();
+        $warehouses = WareHouseGD::all();
         $workers = Worker::all();
         $picking = Picking::with('productPickings.product')->findOrFail($id);
         return view('pwarehouses.edit_pwarehouses', compact('picking', 'units', 'categories', 'users', 'warehouses', 'workers', 'products'));
@@ -536,9 +541,9 @@ class PWareHouseController extends Controller
 
         foreach ($picToDelete as $pic) {
             ActionHistory::create([
-                'user_id' => Auth::id(),  // ID của người thực hiện hành động
-                'action_type' => 'delete',  // Loại hành động "delete"
-                'model_type' => 'Picking',  // Model "Picking"
+                'user_id' => Auth::id(),  
+                'action_type' => 'delete',  
+                'model_type' => 'Picking',  
                 'details' => "Đã xóa phiếu kho: " . $pic->name . " với mã: " . $pic->code,
             ]);
         }

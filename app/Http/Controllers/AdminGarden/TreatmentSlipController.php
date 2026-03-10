@@ -3,11 +3,11 @@
 namespace App\Http\Controllers\AdminGarden;
 
 use App\Http\Controllers\Controller;
-use App\Models\ModelGarden\ActionHistory;
-use App\Models\ModelGarden\DiseasePlant;
-use App\Models\ModelGarden\Product;
-use App\Models\ModelGarden\TreatmentSessions;
-use App\Models\ModelGarden\Worker;
+use App\Models\ActionHistory;
+use App\Models\DiseasePlant;
+use App\Models\Product;
+use App\Models\TreatmentSessions;
+use App\Models\Worker;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -19,7 +19,7 @@ class TreatmentSlipController extends Controller
 {
     public function index(Request $request)
     {
-        /** @var \App\Models\ModelGarden\User $user */
+        /** @var \App\Models\User $user */
         $user = Auth::user();
         $treatmentslips = TreatmentSessions::with(['diseasePlant', 'assignedWorker'])
             ->whereHas('diseasePlant') // giữ điều kiện của bạn

@@ -649,13 +649,16 @@ a:hover {
 }
 
 .bg-menu-theme {
-  background-color: #fff !important;
-  color: #697a8d;
+  /* background-color: #fff !important; */
+  background-color: #34a853 !important;
+  /* color: #697a8d; */
+  color: white;
 }
 .bg-menu-theme .menu-link,
 .bg-menu-theme .menu-horizontal-prev,
 .bg-menu-theme .menu-horizontal-next {
-  color: #697a8d;
+  /* color: #697a8d; */
+  color: white;
 }
 .bg-menu-theme .menu-link:hover, .bg-menu-theme .menu-link:focus,
 .bg-menu-theme .menu-horizontal-prev:hover,
@@ -676,7 +679,8 @@ a:hover {
 }
 .bg-menu-theme .menu-item.open:not(.menu-item-closing) > .menu-toggle,
 .bg-menu-theme .menu-item.active > .menu-link {
-  color: #566a7f;
+  /* color: #566a7f; */
+    color: #00b560;
 }
 .bg-menu-theme .menu-item.active > .menu-link:not(.menu-toggle) {
   background-color: #fff;
@@ -699,7 +703,8 @@ a:hover {
   color: #566a7f;
 }
 .bg-menu-theme .menu-header {
-  color: #8f9baa;
+  color: white;
+  /* color: #8f9baa; */
 }
 .bg-menu-theme hr,
 .bg-menu-theme .menu-divider,
@@ -728,7 +733,8 @@ a:hover {
 }
 
 .bg-menu-theme .menu-header {
-  color: #a1acb8;
+  /* color: #a1acb8; */
+  color: white;
 }
 .bg-menu-theme .menu-header:before {
   background-color: #a1acb8 !important;
@@ -739,26 +745,32 @@ a:hover {
 html:not(.layout-menu-collapsed) .bg-menu-theme .menu-inner .menu-item.open > .menu-link, .layout-menu-hover.layout-menu-collapsed .bg-menu-theme .menu-inner .menu-item.open > .menu-link,
 html:not(.layout-menu-collapsed) .bg-menu-theme .menu-inner .menu-item .menu-link:not(.active):hover,
 .layout-menu-hover.layout-menu-collapsed .bg-menu-theme .menu-inner .menu-item .menu-link:not(.active):hover {
-  background-color: rgba(67, 89, 113, 0.04);
+  /* background-color: rgba(67, 89, 113, 0.04); */
+  background-color: rgba(255, 255, 255, 255);
 }
 .bg-menu-theme .menu-inner .menu-sub > .menu-item.active > .menu-link.menu-toggle {
   background-color: rgba(67, 89, 113, 0.04);
 }
 .bg-menu-theme .menu-inner .menu-sub > .menu-item.active .menu-icon {
-  color: #696cff;
+  /* color: #696cff; */
+  color: #00b560;
 }
 .bg-menu-theme .menu-inner > .menu-item.active > .menu-link {
-  color: #696cff;
-  background-color: rgba(105, 108, 255, 0.16) !important;
+  color: #00b560;
+  background-color: rgba(255, 255, 255,255) !important;
+  /* color: #696cff;
+  background-color: rgba(105, 108, 255, 0.16) !important; */
 }
 .bg-menu-theme .menu-inner > .menu-item.active:before {
-  background: #696cff;
+  background: #00b560;
+  /* background: #696cff; */
 }
 .bg-menu-theme .menu-sub > .menu-item > .menu-link:before {
   background-color: #b4bdc6 !important;
 }
 .bg-menu-theme .menu-sub > .menu-item.active > .menu-link:not(.menu-toggle):before {
-  background-color: #696cff !important;
+  /* background-color: #696cff !important; */
+  background-color: #00b560 !important;
   border: 3px solid #e7e7ff !important;
 }
 

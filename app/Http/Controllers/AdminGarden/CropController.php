@@ -3,10 +3,10 @@
 namespace App\Http\Controllers\AdminGarden;
 
 use App\Http\Controllers\Controller;
-use App\Models\ModelGarden\ActionHistory;
-use App\Models\ModelGarden\Plant;
-use App\Models\ModelGarden\Plot;
-use App\Models\ModelGarden\Variety;
+use App\Models\ActionHistory;
+use App\Models\Plant;
+use App\Models\PlotGD;
+use App\Models\Variety;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 use Illuminate\Support\Facades\Auth;
@@ -17,7 +17,7 @@ class CropController extends Controller
 {
     public function index(Request $request)
     {
-        $plots = Plot::all();
+        $plots = PlotGD::all();
         $varieties = Variety::all();
 
         // $all_plants = Plant::with('plot', 'variety')->orderBy('id', 'desc')->get();
@@ -101,7 +101,7 @@ class CropController extends Controller
         }
         return view('crops.all_crops', compact('plots', 'varieties'));
     }
-    public function byPlot(Plot $plot)
+    public function byPlot(PlotGD $plot)
     {
         $plants = Plant::with(['variety:id,varietyName'])
             ->where('plotID', $plot->id)
@@ -168,7 +168,7 @@ class CropController extends Controller
     public function edit($id)
     {
         $varietys = Variety::all();
-        $plots = Plot::all();
+        $plots = PlotGD::all();
         $crops = Plant::find($id);
         return view('crops.edit_crops', compact('crops', 'varietys', 'plots'));
     }

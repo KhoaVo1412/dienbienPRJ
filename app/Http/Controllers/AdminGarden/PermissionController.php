@@ -5,7 +5,7 @@ namespace App\Http\Controllers\AdminGarden;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Session;
-use Spatie\Permission\Models\ModelGarden\Permission;
+use Spatie\Permission\Models\Permission;
 use Yajra\DataTables\DataTables;
 
 class PermissionController extends Controller

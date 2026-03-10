@@ -14,6 +14,7 @@
     overflow: hidden;
     transition: all 0.3s;
 }
+
 .editBtn::before {
     content: "";
     width: 200%;
@@ -30,9 +31,11 @@
 #ui-datepicker-div {
     z-index: 10 !important;
 }
+
 .editBtn:hover::before {
     transform: scale(1);
 }
+
 .editBtn:hover {
     box-shadow: 0px 5px 10px rgba(0, 0, 0, 0.336);
 }
@@ -44,6 +47,7 @@
     transition: all 0.2s;
     transform-origin: bottom;
 }
+
 .editBtn:hover svg {
     transform: rotate(-15deg) translateX(5px);
 }
@@ -62,6 +66,7 @@
     transform-origin: left;
     transition: transform 0.5s ease-out;
 }
+
 .editBtn:hover::after {
     transform: scaleX(1);
     left: -10px;
@@ -84,25 +89,31 @@
     position: relative;
     overflow: hidden;
 }
+
 .bin-bottom {
     width: 12px;
     z-index: 2;
 }
+
 .bin-top {
     width: 15px;
     transform-origin: right;
     transition-duration: 0.3s;
     z-index: 2;
 }
+
 .bin-button:hover .bin-top {
     transform: rotate(45deg);
 }
+
 .bin-button:hover {
     background-color: rgb(255, 0, 0);
 }
+
 .bin-button:active {
     transform: scale(0.9);
 }
+
 .garbage {
     position: absolute;
     width: 10px;
@@ -111,6 +122,7 @@
     opacity: 0;
     transition: all 0.3s;
 }
+
 .bin-button:hover .garbage {
     animation: throw 0.4s linear;
 }
@@ -123,19 +135,17 @@
     padding: 0.5em 1em;
 }
 
-.ui.celled.table > tbody > tr.selected > td,
-.ui.celled.table > tbody > tr.selected > th,
-.ui.celled.table > tfoot > tr.selected > td,
-.ui.celled.table > tfoot > tr.selected > th,
-.ui.celled.table > thead > tr.selected > th,
-.ui.celled.table > tr.selected > td,
-.ui.celled.table > tr.selected > th {
+.ui.celled.table>tbody>tr.selected>td,
+.ui.celled.table>tbody>tr.selected>th,
+.ui.celled.table>tfoot>tr.selected>td,
+.ui.celled.table>tfoot>tr.selected>th,
+.ui.celled.table>thead>tr.selected>th,
+.ui.celled.table>tr.selected>td,
+.ui.celled.table>tr.selected>th {
     border-left: none;
 }
 
-.select2-container--default
-    .select2-selection--single
-    .select2-selection__rendered {
+.select2-container--default .select2-selection--single .select2-selection__rendered {
     line-height: 38px;
     color: #697a8d;
 }
@@ -149,9 +159,7 @@
     min-height: 38px;
 }
 
-.select2-container--default
-    .select2-selection--single
-    .select2-selection__arrow {
+.select2-container--default .select2-selection--single .select2-selection__arrow {
     height: 38px;
 }
 
@@ -209,8 +217,9 @@ th {
 .rub-row.editing {
     background-color: #c0f9c0 !important;
 }
+
 .menu .app-brand.demo {
-    height: 90px;
+    height: 100px;
 }
 
 /* table.dataTable.table > tbody > .no-select {
@@ -250,17 +259,17 @@ input[readonly] {
     margin-bottom: 30px;
 }
 
-table.dataTable tbody tr > .dtfc-fixed-start,
-table.dataTable tbody tr > .dtfc-fixed-end {
+table.dataTable tbody tr>.dtfc-fixed-start,
+table.dataTable tbody tr>.dtfc-fixed-end {
     z-index: 1;
     background-color: inherit !important;
 }
 
-table.dataTable.table > tbody > tr.no-select.pe-none {
+table.dataTable.table>tbody>tr.no-select.pe-none {
     background-color: rgb(233 232 231);
 }
 
-table.dataTable.table > tbody > tr {
+table.dataTable.table>tbody>tr {
     background-color: #fff;
 }
 
@@ -354,6 +363,7 @@ table.dataTable.table > tbody > tr {
     backdrop-filter: blur(10px);
     transform: scale(0);
     opacity: 0;
+
     /* transition: 0.5s ease; */
     @media (max-width: 900px) {
         padding: 20px;
@@ -367,6 +377,7 @@ table.dataTable.table > tbody > tr {
 
 .wares-stock .tab-content {
     width: fit-content;
+
     @media (max-width: 900px) {
         width: 100%;
     }
@@ -411,6 +422,7 @@ table.dataTable.table > tbody > tr {
         transform: translate(-400%, -700%);
         opacity: 0;
     }
+
     to {
         transform: translate(0%, 0%);
         opacity: 1;
@@ -441,5 +453,186 @@ table.dataTable.table > tbody > tr {
 
     .heat-wrapper .button-group {
         position: unset;
+    }
+}
+
+/* Force sidebar transition */
+#layout-menu,
+.layout-page,
+.app-brand,
+.app-brand .logo {
+    transition: all 0.3s ease-in-out;
+}
+
+.top-header {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 60px;
+    background-color: #00904a;
+    /* z-index: 1200; */
+    z-index: 11;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 15px;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    color: white;
+}
+
+.top-header a {
+    color: black;
+    text-decoration: none;
+}
+
+.top-header .header-left,
+.top-header .header-right {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+.top-header .header-center {
+    font-size: 1.1rem;
+    font-weight: bold;
+    text-transform: uppercase;
+    text-align: center;
+    flex-grow: 1;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.top-header .nav-icon {
+    font-size: 1.2rem;
+    position: relative;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.top-header .nav-icon:hover {
+    color: #dbeecf;
+}
+
+.top-header .badge-notification {
+    position: absolute;
+    top: -5px;
+    right: -5px;
+    background-color: #ff3e1d;
+    color: white;
+    border-radius: 50%;
+    font-size: 0.65rem;
+    padding: 2px 5px;
+}
+
+/* Branding in Header */
+.top-header .brand-logo {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2px;
+}
+
+.top-header .brand-logo img {
+    width: 100%;
+    height: auto;
+}
+
+.top-header .brand-text {
+    font-weight: 800;
+    font-size: 1.2rem;
+    letter-spacing: 1px;
+}
+
+/* User Profile in Header */
+.top-header .user-profile {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    cursor: pointer;
+}
+
+.top-header .user-avatar {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    border: 2px solid #fff;
+}
+
+.layout-page {
+    padding-top: 10px !important;
+}
+
+.content-wrapper {
+    padding-top: 50px !important;
+}
+
+aside#layout-menu {
+    top: 60px !important;
+    height: calc(100vh - 60px) !important;
+    z-index: 1100
+}
+
+#layout-navbar {
+    display: none !important;
+}
+
+aside#layout-menu .app-brand {
+    display: none !important;
+}
+
+
+/* ============================================================
+   Sneat Custom Responsive Sidebar: 900px Breakpoint
+   Replace icon-only collapse with full hide (sliding away)
+   ============================================================ */
+
+/* Mobile (< 900px): Hidden by default, overlay when expanded */
+@media screen and (max-width: 899px) {
+    #layout-menu {
+        transform: translate3d(-100%, 0, 0) !important;
+        transition: transform 0.3s ease;
+    }
+
+    html.layout-menu-expanded #layout-menu {
+        transform: translate3d(0, 0, 0) !important;
+    }
+
+    .layout-page {
+        padding-left: 0 !important;
+    }
+}
+
+/* Desktop (>= 900px): Push mode visible by default */
+@media screen and (min-width: 900px) {
+    #layout-menu {
+        transform: translate3d(0, 0, 0) !important;
+        transition: transform 0.3s ease;
+        position: fixed !important;
+        top: 0;
+        bottom: 0;
+        left: 0;
+        z-index: 1050;
+    }
+
+    .layout-page {
+        padding-left: var(--menu-width, 16.25rem) !important;
+        transition: padding-left 0.3s ease;
+    }
+
+    /* When hidden via toggle */
+    html.sidebar-hidden #layout-menu {
+        transform: translate3d(-100%, 0, 0) !important;
+    }
+
+    html.sidebar-hidden .layout-page {
+        padding-left: 0 !important;
     }
 }

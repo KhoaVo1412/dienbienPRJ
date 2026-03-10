@@ -100,14 +100,14 @@
                     </a>
                 </div>
 
-                <div class="menu-inner-shadow"></div>
+                <!-- <div class="menu-inner-shadow"></div> -->
 
                 <ul class="menu-inner py-1">
                     <!-- Dashboard -->
-                    <li class="menu-item {{Route::is('home') ? " active" : "" }}">
-                        <a href="/" class="menu-link">
+                    <li class="menu-item {{Route::is('home.factory') ? " active" : "" }}">
+                        <a href="/home-factory" class="menu-link">
                             <i class="menu-icon tf-icons bx bx-home-circle"></i>
-                            <div data-i18n="Analytics">Dashboard</div>
+                            <div data-i18n="Analytics">Trang chủ</div>
                         </a>
                     </li>
 
@@ -119,7 +119,7 @@
 
                     @if (Gate::allows('nguyenlieu') || Gate::allows('admin') || Gate::allows('DRC'))
 
-                    <li class="menu-item {{Route::is('certificates.*') || Route::is('farms.*') || Route::is('trucks.*') || Route::is('curing_areas.*') || Route::is('curing_houses.*') || Route::is('companies.*') ? "
+                    <li class="menu-item {{Route::is('certificates.*') || Route::is('farms.*') || Route::is('plots.*') || Route::is('trucks.*') || Route::is('curing_areas.*') || Route::is('curing_houses.*') || Route::is('companies.*') ? "
                         active open" : "" }}" style="">
                         <a href="javascript:void(0);" class="menu-link menu-toggle">
                             <i class="menu-icon tf-icons fa-solid fa-tractor"></i>
@@ -436,6 +436,74 @@
                 </ul>
             </aside>
             <!-- / Menu -->
+            <nav class="top-header">
+                <!-- Left: Toggle, Logo, Brand -->
+                <div class="header-left">
+                    <a href="javascript:void(0);" class="nav-icon" id="header-toggle-btn">
+                        <i class="bx bx-menu-alt-left" style="font-size: 1.8rem; color: white;"></i>
+                    </a>
+                    <div class="brand-logo">
+                        <a href="/" class="nav-icon">
+                            <img src="/assets/images/1590726485_logo-VRG-bn.jpg" alt="Logo">
+                        </a>
+                    </div>
+                    <div class="brand-text">Điện Biên</div>
+                </div>
+
+                <!-- Center: Title -->
+                <div class="header-center d-none d-md-block">
+                    Hệ Thống Quản Lý Nhà Máy
+                </div>
+
+                <!-- Right: Icons, User -->
+                <div class="header-right">
+                    <!-- User Dropdown -->
+                    <div class="dropdown">
+                        <div class="user-profile dropdown-toggle hide-arrow" data-bs-toggle="dropdown">
+                            <img src="/assets/images/User-avatar.svg.png" class="user-avatar" alt="Avatar">
+                            <div class="d-none d-lg-block text-start ms-2" style="line-height: 1.2;">
+                                <span class="d-block fw-bold" style="font-size:0.9rem;">{{Auth::user()->name}}</span>
+                                <small style="font-size: 0.75rem; opacity: 0.8;">{{implode(', ', Auth::user()->roless->pluck('name')->toArray())}}</small>
+                            </div>
+                            <i class="bx bx-chevron-down ms-1 d-none d-lg-block"></i>
+                        </div>
+                        <ul class="dropdown-menu dropdown-menu-end">
+                            <li>
+                                <a class="dropdown-item" href="#">
+                                    <div class="d-flex">
+                                        <div class="flex-shrink-0 me-3">
+                                            <div class="avatar avatar-online">
+                                                <img src="/assets/images/User-avatar.svg.png" alt class="w-px-40 h-auto rounded-circle" />
+                                            </div>
+                                        </div>
+                                        <div class="flex-grow-1">
+                                            <span class="fw-semibold d-block">{{Auth::user()->name}}</span>
+                                            <small class="text-muted">{{implode(', ', Auth::user()->roless->pluck('name')->toArray())}}</small>
+                                        </div>
+                                    </div>
+                                </a>
+                            </li>
+                            <li><div class="dropdown-divider"></div></li>
+                            <li>
+                                <a class="dropdown-item" href="c-pass">
+                                    <i class="bx bx-key me-2"></i>
+                                    <span class="align-middle">Đổi mật khẩu</span>
+                                </a>
+                            </li>
+                            <li>
+                                <form id="logout-form-header" action="{{ route('logout') }}" method="POST" style="display: none;">
+                                    @csrf
+                                </form>
+                                <a class="dropdown-item" href="#" onclick="event.preventDefault(); document.getElementById('logout-form-header').submit();">
+                                    <i class="bx bx-power-off me-2"></i>
+                                    <span class="align-middle">Thoát</span>
+                                </a>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </nav>
+            <!-- / Fixed Top Header -->
 
             <!-- Layout container -->
             <div class="layout-page">
@@ -512,7 +580,7 @@
 
                 <!-- Content wrapper -->
                 <div class="content-wrapper">
-                    <div class="container my-4 position-relative">
+                    <div class="container-fluid my-4 position-relative">
                         @yield('content')
                     </div>
                     <div class="content-backdrop fade"></div>
@@ -624,6 +692,23 @@
             }
         });
 
+    </script>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Header Toggle Button Logic
+            const headerToggleBtn = document.getElementById('header-toggle-btn');
+            if (headerToggleBtn) {
+                headerToggleBtn.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    if (window.innerWidth >= 900) {
+                        document.documentElement.classList.toggle('sidebar-hidden');
+                    } else {
+                        document.documentElement.classList.toggle('layout-menu-expanded');
+                    }
+                });
+            }
+        });
     </script>
     @stack('scripts')
 </body>

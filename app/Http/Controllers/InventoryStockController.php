@@ -2,12 +2,12 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\ModelGarden\ActionHistory;
-use App\Models\ModelGarden\InventoryStock;
-use App\Models\ModelGarden\InventoryTransaction;
-use App\Models\ModelGarden\Picking;
-use App\Models\ModelGarden\Product;
-use App\Models\ModelGarden\WareHouse;
+use App\Models\ActionHistory;
+use App\Models\InventoryStock;
+use App\Models\InventoryTransaction;
+use App\Models\Picking;
+use App\Models\Product;
+use App\Models\WareHouseGD;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -18,7 +18,7 @@ class InventoryStockController extends Controller
 {
     public function indexhts(Request $request)
     {
-        $warehouses = WareHouse::all();
+        $warehouses = WareHouseGD::all();
         $products = Product::all();
 
         if ($request->ajax()) {
@@ -130,14 +130,14 @@ class InventoryStockController extends Controller
     }
     public function index(Request $request)
     {
-        $warehouses = WareHouse::all();
+        $warehouses = WareHouseGD::all();
         $products = Product::all();
         // $all_stock = InventoryStock::with('warehouse', 'product')->orderBy('id', 'desc')->get();
         // dd($all_stock);
         if ($request->ajax()) {
             $all_stock = InventoryStock::with('warehouse', 'product')
                 ->when($request->filled('warehouse_id'), function ($q) use ($request) {
-                    $q->where('warehouseID', $request->warehouse_id); // hoặc warehouse_id nếu cột snake
+                    $q->where('warehouseID', $request->warehouse_id);
                 })
                 ->orderByDesc('id');
             return DataTables::of($all_stock)
@@ -249,7 +249,7 @@ class InventoryStockController extends Controller
     }
     public function edit($id)
     {
-        $warehouses = WareHouse::all();
+        $warehouses = WareHouseGD::all();
         $stock = InventoryStock::find($id);
 
         return view('stock.edit_stock', compact('stock', 'warehouses'));
@@ -329,9 +329,9 @@ class InventoryStockController extends Controller
 
         foreach ($stockToDelete as $farm) {
             ActionHistory::create([
-                'user_id' => Auth::id(),  // ID của người thực hiện hành động
-                'action_type' => 'delete',  // Loại hành động "delete"
-                'model_type' => 'InventoryStock',  // Model "InventoryStock"
+                'user_id' => Auth::id(),
+                'action_type' => 'delete',
+                'model_type' => 'InventoryStock',
                 'details' => "Đã xóa tồn kho: " . $farm->farm_name . " với mã: " . $farm->farm_code,
             ]);
         }

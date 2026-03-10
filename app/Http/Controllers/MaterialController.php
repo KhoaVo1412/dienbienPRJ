@@ -325,4 +325,183 @@ class MaterialController extends Controller
             ]);
         }
     }
+    
+    public function createFactoryEntry()
+    {
+        return view('factory.factory_material_entry');
+    }
+
+    public function storeFactoryData(Request $request)
+    {
+        $trace = (string) Str::uuid();
+        Log::info('factory.material.store:start', ['trace' => $trace]);
+
+        $farm_map = [
+            'NT1' => 'FARM 1',
+            'NT2' => 'FARM 2',
+            'NT3' => 'FARM 3',
+            'NT4' => 'FARM 4',
+            'NT5' => 'FARM 5',
+            'NT6' => 'FARM 6',
+            'NT7' => 'FARM 7',
+            'NT8' => 'FARM 8',
+            'FARM 1' => 'FARM 1',
+            'FARM 2' => 'FARM 2',
+            'FARM 3' => 'FARM 3',
+            'FARM 4' => 'FARM 4',
+            'FARM 5' => 'FARM 5',
+            'FARM 6' => 'FARM 6',
+            'FARM 7' => 'FARM 7',
+            'FARM 8' => 'FARM 8',
+            "TÂY NINH SR" => 'TNSR',
+            "TNSI" => 'TNSR'
+        ];
+
+        try {
+            // Validation
+            $request->validate([
+                'so_phieu' => 'required',
+                'nguon_goc' => 'required',
+                'chung_loai' => 'required',
+                'loai_phieu' => 'required',
+                'khoi_luong_mu' => 'required|numeric',
+            ]);
+
+            $loaiPhieu = (string)$request->loai_phieu;
+
+            $soPhieu = (string)$request->so_phieu;
+            $nguonGocRaw = (string)$request->nguon_goc;
+            $nguonGocKey = $this->normalizeSource($nguonGocRaw);
+            $chungLoai   = (string)$request->chung_loai;
+
+            // Kiểm tra phiếu đã tồn tại
+            $existingRecord = Rubber::where('package_code', $soPhieu)->first();
+            
+            // Lấy thông tin Farm và CuringArea
+            $farm = $this->getFarmByNguonGoc($nguonGocKey);
+            
+            if (!$farm) {
+                Log::info('factory.material.store:farm_not_found', [
+                    'trace' => $trace,
+                    'so_phieu' => $soPhieu,
+                    'nguon_goc_raw' => $nguonGocRaw,
+                    'nguon_goc_key' => $nguonGocKey
+                ]);
+            }
+
+            // Xác định CuringArea dựa trên chủng loại
+            if (in_array($chungLoai, ["MỦ ĐÔNG CHÉN", "MĐC GIA CÔNG", 'MDC', 'Rubber cup lump'], true)) {
+                $curingArea = $this->getCuringAreaForMDC($nguonGocKey);
+            } elseif (in_array($chungLoai, ["MỦ DÂY", "THU MUA MD", 'MD', 'Rubber tree lace'], true)) {
+                $curingArea = $this->getCuringAreaForMuday($nguonGocKey);
+            } else {
+                $curingArea = CuringArea::where('code', 'NLTM')->first();
+            }
+
+            // Chuẩn bị dữ liệu chung
+            $common = [
+                'or_time'           => $request->thoi_gian ?? now(),
+                'truck_name'        => $request->bien_so_xe,
+                'farm_name'         => $farm_map[$nguonGocKey] ?? $nguonGocRaw,
+                'fresh_weight'      => $request->khoi_luong_mu,
+                'latex_type'        => ($chungLoai === "MDC" ? "Rubber cup lump" : ($chungLoai === "MD" ? "Rubber tree lace" : $chungLoai)),
+                'latex_code'        => $chungLoai,
+                'trong_luong_vao'   => $request->so_can_tong,
+                'trong_luong_ra'    => $request->so_can_bi,
+                'khoi_luong_phieu'  => $request->so_can_phieu,
+                'time_di'           => $request->gio_can_tong,
+                'time_ve'           => $request->gio_can_bi,
+                'kho'               => $request->kho,
+                'tai_xe'            => $request->tai_xe,
+                'loai_phieu'        => $loaiPhieu,
+                'lat_cao'           => $request->lat_cao,
+                'ten_lo'            => $request->ten_lo,
+                'note'              => $request->note,
+                'ip_address'        => $request->ip(),
+                'updated_at'        => now(),
+            ];
+
+            if ($farm)       $common['farm_id'] = $farm->id;
+            if ($curingArea) $common['receiving_place_id'] = $curingArea->id;
+
+            // Xử lý date và time từ time_ve
+            if (!empty($request->gio_can_bi)) {
+                try {
+                    $dt = Carbon::parse($request->gio_can_bi);
+                    $common['date'] = $dt->toDateString();
+                    $common['time'] = $dt->format('H:i:s');
+                } catch (\Throwable $e) {
+                    Log::warning('factory.material.store:bad_time_ve', [
+                        'trace' => $trace,
+                        'time_ve' => $request->gio_can_bi
+                    ]);
+                }
+            } elseif (!empty($request->thoi_gian)) {
+                try {
+                    $dt = Carbon::parse($request->thoi_gian);
+                    $common['date'] = $dt->toDateString();
+                    $common['time'] = $dt->format('H:i:s');
+                } catch (\Throwable $e) {
+                    // Ignore
+                }
+            }
+
+            // Cập nhật hoặc tạo mới
+            if ($existingRecord) {
+                if (in_array((int)$existingRecord->input_status, [0, 2, 3], true)) {
+                    $common['dry_weight'] = $existingRecord->drc_percentage
+                        ? (($request->khoi_luong_mu ?? 0) * $existingRecord->drc_percentage / 100)
+                        : null;
+
+                    $existingRecord->update($common);
+                    $this->attachPlots($existingRecord, $trace, 'update');
+                    
+                    return redirect()->back()->with('success', 'Dữ liệu đã được cập nhật thành công!');
+                } else {
+                    return redirect()->back()->with('error', 'Phiếu này không thể cập nhật do trạng thái không hợp lệ.')->withInput();
+                }
+            }
+
+            // Tạo mới
+            $data = array_merge([
+                'status'       => 0,
+                'package_code' => $soPhieu,
+                'created_at'   => now(),
+            ], $common);
+
+            $rubber = Rubber::create($data);
+            
+            // Cập nhật tồn kho (containing) của CuringArea
+            if ($curingArea) {
+                // Sử dụng dry_weight nếu có, nếu không lấy weight theo phiếu
+                $weightToChange = $rubber->dry_weight ?: $rubber->fresh_weight;
+                
+                if ($loaiPhieu === 'Phiếu Nhập') {
+                    $curingArea->containing += $weightToChange;
+                } elseif ($loaiPhieu === 'Phiếu Xuất') {
+                    $curingArea->containing -= $weightToChange;
+                }
+                $curingArea->save();
+            }
+
+            // Attach plots nếu có
+            $this->attachPlots($rubber, $trace, 'insert');
+
+            Log::info('factory.material.store:success', [
+                'trace' => $trace,
+                'id' => $rubber->id
+            ]);
+
+            return redirect()->back()->with('success', 'Dữ liệu nguyên liệu nhà máy đã được lưu thành công!');
+
+        } catch (\Throwable $e) {
+            Log::error('factory.material.store:EXCEPTION', [
+                'trace' => $trace,
+                'msg' => $e->getMessage(),
+                'file' => $e->getFile(),
+                'line' => $e->getLine()
+            ]);
+            return redirect()->back()->with('error', 'Đã xảy ra lỗi: ' . $e->getMessage())->withInput();
+        }
+    }
 }

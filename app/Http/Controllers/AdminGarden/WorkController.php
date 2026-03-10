@@ -3,20 +3,20 @@
 namespace App\Http\Controllers\AdminGarden;
 
 use App\Http\Controllers\Controller;
-use App\Models\ModelGarden\ActionHistory;
-use App\Models\ModelGarden\Category;
-use App\Models\ModelGarden\Garden;
-use App\Models\ModelGarden\GenTask;
-use App\Models\ModelGarden\Picking;
-use App\Models\ModelGarden\Plant;
-use App\Models\ModelGarden\Plot;
-use App\Models\ModelGarden\Product;
-use App\Models\ModelGarden\ProductPicking;
-use App\Models\ModelGarden\UnitOfMeasure;
-use App\Models\ModelGarden\User;
-use App\Models\ModelGarden\WareHouse;
-use App\Models\ModelGarden\Work;
-use App\Models\ModelGarden\Worker;
+use App\Models\ActionHistory;
+use App\Models\Category;
+use App\Models\Garden;
+use App\Models\GenTask;
+use App\Models\Picking;
+use App\Models\Plant;
+use App\Models\PlotGD;
+use App\Models\Product;
+use App\Models\ProductPicking;
+use App\Models\UnitOfMeasure;
+use App\Models\User;
+use App\Models\WareHouseGD;
+use App\Models\Work;
+use App\Models\Worker;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -63,10 +63,10 @@ class WorkController extends Controller
         $works = Work::all();
         $gardens = Garden::with('plots')->get();
         $workers = Worker::all();
-        $plots = Plot::with('garden')->get();
+        $plots = PlotGD::with('garden')->get();
         // dd($all_gentask);
 
-        /** @var \App\Models\ModelGarden\User $user */
+        /** @var \App\Models\User $user */
         $user = Auth::user();
 
         // $all_gentask = GenTask::with(['work', 'worker'])
@@ -202,11 +202,11 @@ class WorkController extends Controller
         $products = Product::all();
         $units = UnitOfMeasure::all();
         $users = User::all();
-        $warehouses = WareHouse::where('id', 2)->get();
+        $warehouses = WareHouseGD::where('id', 2)->get();
         $works = Work::all();
         $gardens = Garden::with('plots')->get();
         $workers = Worker::all();
-        $plots = Plot::with('garden')->get();
+        $plots = PlotGD::with('garden')->get();
         return view('works.add_works', compact('categories', 'products', 'units', 'users', 'warehouses', 'gardens', 'workers', 'works', 'plots'));
     }
     public function save(Request $request)
@@ -356,8 +356,8 @@ class WorkController extends Controller
         $works = Work::all();
         $gardens = Garden::all();
         $workers = Worker::all();
-        $plots = Plot::all();
-        $warehouses = WareHouse::where('id', 2)->get();
+        $plots = PlotGD::all();
+        $warehouses = WareHouseGD::where('id', 2)->get();
         $categories = Category::orderBy('name')->get();
         $units     = UnitOfMeasure::orderBy('name')->get();
         $gentasks = GenTask::with('plants.variety', 'taskProductProposals.proposalProducts.product', 'taskProductProposals.proposalProducts.unit', 'pickings.productPickings.product.unit')->findOrFail($id);
@@ -464,7 +464,7 @@ class WorkController extends Controller
 
                     foreach ($pickingsInput as $pickingId => $payload) {
                         $pickingId = (int)$pickingId;
-                        /** @var \App\Models\ModelGarden\Picking|null $picking */
+                        /** @var \App\Models\Picking|null $picking */
                         $picking = $existingPickings->get($pickingId);
                         if (!$picking) {
                             continue;

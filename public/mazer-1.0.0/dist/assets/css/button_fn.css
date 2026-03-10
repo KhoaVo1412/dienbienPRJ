@@ -1,0 +1,61 @@
+
+    .task-filter-buttons {
+        display: flex;
+        background-color: #f0f2f5;
+        border-radius: 8px;
+        padding: 4px;
+    }
+
+    .task-filter-btn {
+        border: none;
+        background-color: transparent;
+        padding: 8px 16px;
+        border-radius: 6px;
+        font-weight: 600;
+        color: #555;
+        cursor: pointer;
+        transition: all 0.3s ease;
+    }
+
+    .task-filter-btn:hover {
+        background-color: #88b5f9 !important;
+        color: #111;
+    }
+
+    .task-filter-btn.active {
+        background-color: #ffffff;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    }
+
+    .add-task-btn {
+        transition: all 0.2s ease;
+    }
+
+    .add-task-btn:hover {
+        opacity: 0.9;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+    }
+
+    .add-task-btn:active {
+        transform: translateY(0);
+        box-shadow: none;
+    }
+
+    @media (max-width: 768px) {
+        .task-controls {
+            flex-direction: column;
+            align-items: center;
+            gap: 1.5rem;
+        }
+
+        .task-filter-buttons {
+            width: 100%;
+            justify-content: center;
+        }
+
+        .add-task-btn {
+            width: 90%;
+            text-align: center;
+        }
+    }

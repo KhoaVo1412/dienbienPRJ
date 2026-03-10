@@ -3,11 +3,11 @@
 namespace App\Http\Controllers\AdminGarden;
 
 use App\Http\Controllers\Controller;
-use App\Models\ModelGarden\InvoiceProduct;
-use App\Models\ModelGarden\Posts;
+use App\Models\InvoiceProduct;
+use App\Models\Posts;
 use Illuminate\Http\Request;
-use App\Models\ModelGarden\Plant;
-use App\Models\ModelGarden\ProductPicking;
+use App\Models\Plant;
+use App\Models\ProductPicking;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
 
@@ -194,7 +194,7 @@ class AdminController extends Controller
         // ---- 6. (tuỳ chọn) 8 tuần gần nhất trong phạm vi filter ----
         // Nếu muốn vẫn hiển thị xu hướng 8 tuần, bạn có thể giữ nguyên hoặc cũng lọc theo from/to.
 
-        return view('home', compact(
+        return view('homeGD', compact(
             'posts',
             'total',
             'healthy',

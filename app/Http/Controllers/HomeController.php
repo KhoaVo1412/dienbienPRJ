@@ -36,7 +36,7 @@ class HomeController extends Controller
      *
      * @return \Illuminate\Contracts\Support\Renderable
      */
-    public function index(Request $request)
+    public function indexfactory(Request $request)
     {
         $rollings = Rolling::all();
         $houses = CuringHouse::all();
@@ -182,6 +182,10 @@ class HomeController extends Controller
             ]);
         }
         return view('admin.home', compact('monthCpn', 'yearCpn', 'month', 'year', 'farmNamesCpn', 'dryWeightsCpn', 'farmNames', 'dryWeights', 'farmNameMdc', 'dryWeightMdc', 'drums_per_day_3tan', 'drums_per_day_6tan', 'date', 'drums', 'orders', 'totalBatches', 'total_bhck', 'total_crck2'));
+    }
+    public function index(Request $request)
+    {
+        return view('admin.homemodules');
     }
     public function filterBatches(Request $request)
     {

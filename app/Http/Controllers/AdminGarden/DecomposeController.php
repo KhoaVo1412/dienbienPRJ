@@ -3,14 +3,14 @@
 namespace App\Http\Controllers\AdminGarden;
 
 use App\Http\Controllers\Controller;
-use App\Models\ModelGarden\ActionHistory;
-use App\Models\ModelGarden\Decompose;
-use App\Models\ModelGarden\InventoryStock;
-use App\Models\ModelGarden\Product;
-use App\Models\ModelGarden\ProductDecompose;
-use App\Models\ModelGarden\UnitOfMeasure;
-use App\Models\ModelGarden\WareHouse;
-use App\Models\ModelGarden\Worker;
+use App\Models\ActionHistory;
+use App\Models\Decompose;
+use App\Models\InventoryStock;
+use App\Models\Product;
+use App\Models\ProductDecompose;
+use App\Models\UnitOfMeasure;
+use App\Models\WareHouseGD;
+use App\Models\Worker;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -45,7 +45,7 @@ class DecomposeController extends Controller
     {
         $decomposes = Decompose::with(['warehouse', 'user'])->get();
         $workers = Worker::all();
-        $warehouses = WareHouse::all();
+        $warehouses = WareHouseGD::all();
 
         if ($request->ajax()) {
             $query = Decompose::with(['warehouse', 'user'])
@@ -162,7 +162,7 @@ class DecomposeController extends Controller
 
     public function add()
     {
-        $warehouses = WareHouse::all(['id', 'name']);
+        $warehouses = WareHouseGD::all(['id', 'name']);
         $products = Product::select('id', 'name', 'unitID')
             ->with(['unit:id,name'])
             ->get();
@@ -246,7 +246,7 @@ class DecomposeController extends Controller
     }
     public function edit($id)
     {
-        $warehouses = WareHouse::all(['id', 'name']);
+        $warehouses = WareHouseGD::all(['id', 'name']);
         $products   = Product::with(['unit:id,name'])
             ->get(['id', 'name', 'unitID']);
         $units      = UnitOfMeasure::all(['id', 'name']);

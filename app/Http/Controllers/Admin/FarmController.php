@@ -122,16 +122,16 @@ class FarmController extends Controller
      */
     public function edit(string $id)
     {
-        // $farm = Farm::findOrFail($id);
-        // $farms = Farm::all();
-        // $companies = Company::all();
+        $farm = Farm::findOrFail($id);
+        $farms = Farm::all();
+        $companies = Company::all();
 
 
-        // if (Gate::allows('nguyenlieu') || Gate::allows('admin') ) {
-        //     return view('admin.farms.edit', compact('farm', 'farms', 'companies'));
-        // } else {
-        //     abort(403, 'Bạn không có quyền truy cập.');
-        // }
+        if (Gate::allows('nguyenlieu') || Gate::allows('admin') ) {
+            return view('admin.farms.edit', compact('farm', 'farms', 'companies'));
+        } else {
+            abort(403, 'Bạn không có quyền truy cập.');
+        }
 
     }
 
