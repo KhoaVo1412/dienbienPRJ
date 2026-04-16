@@ -36,13 +36,13 @@
                                 </div>
                                 <div class="form-group">
                                     <label for="Plant" class="form-label">Cây</label>
-                                    <select name="plantID" class="form-select" required>
+                                    <select name="plantID" id="plantID" class="form-select select2" required>
                                         <option value="">Chọn cây</option>
-                                        @foreach($plants as $p)
-                                        <option value="{{ $p->id }}" {{ old('plantID', $diseaseplants->plantID) ==
-                                            $p->id
-                                            ? 'selected' : '' }}>{{ $p->variety->varietyName }}</option>
-                                        @endforeach
+                                         @foreach($plants as $p)
+                                         <option value="{{ $p->id }}" {{ old('plantID', $diseaseplants->plantID) ==
+                                             $p->id
+                                             ? 'selected' : '' }}>[{{ $p->plot->plotCode ?? 'N/A' }}] {{ $p->plantCode }} - {{ $p->variety->varietyName }}</option>
+                                         @endforeach
                                     </select>
                                 </div>
                             </div>
@@ -53,9 +53,9 @@
                                     <input type="date" name="detectionDate" class="form-input"
                                         value="{{ old('detectionDate', $diseaseplants->detectionDate) }}" required>
                                 </div>
-                                <div class="form-group">
-                                    <label for="diseaseName" class="form-label required">Tên Bệnh</label>
-                                    <select name="diseaseID" class="form-select" required>
+                                 <div class="form-group">
+                                     <label for="diseaseName" class="form-label required">Tên Bệnh</label>
+                                     <select name="diseaseID" class="form-select select2" required>
                                         <option value="">Chọn tên bệnh</option>
                                         @foreach($diseases as $disease)
                                         <option value="{{ $disease->id }}" {{ old('diseaseID', $diseaseplants->
@@ -64,9 +64,9 @@
                                         @endforeach
                                     </select>
                                 </div>
-                                <div class="form-group">
-                                    <label for="workerID" class="form-label required">Người Tạo</label>
-                                    <select name="workerID" class="form-select" required>
+                                 <div class="form-group">
+                                     <label for="workerID" class="form-label required">Người Tạo</label>
+                                     <select name="workerID" class="form-select select2" required>
                                         <option value="">Chọn người tạo</option>
                                         @foreach($workers as $worker)
                                         <option value="{{ $worker->id }}" {{ old('workerID', $diseaseplants->workerID)
@@ -272,6 +272,14 @@
         textarea.style.height = 'auto'; 
         textarea.style.height = textarea.scrollHeight + 'px';
     }
+
+    $(document).ready(function() {
+        $('.select2').select2({
+            placeholder: "Vui lòng chọn",
+            allowClear: true,
+            width: '100%'
+        });
+    });
 </script>
 <style>
     .form-label {

@@ -150,9 +150,18 @@ class WorkController extends Controller
                     return $row->worker->name ?? 'Không rõ';
                 })
                 ->editColumn('workStatus', function ($row) {
-                    $workStatusClass = $row->workStatus == 'Hoàn thành' ? 'success' : 'danger';
-                    $workStatusText = $row->workStatus == 'Hoàn thành' ? 'Hoàn thành' : 'Đang chờ';
-                    return '<button class="badge bg-' . $workStatusClass . ' toggle-status" data-id="' . $row->id . '">' . $workStatusText . '</button>';
+                    $map = [
+                        'Đang chờ'       => ['class' => 'secondary', 'icon' => '⏳'],
+                        'Đang làm'       => ['class' => 'primary',   'icon' => '🔄'],
+                        'Chờ xác nhận'   => ['class' => 'warning text-dark', 'icon' => '🔔'],
+                        'Hoàn thành'     => ['class' => 'success',   'icon' => '✅'],
+                        'Hoàn thành trễ' => ['class' => 'danger',    'icon' => '⚠️'],
+                    ];
+                    $info = $map[$row->workStatus] ?? ['class' => 'secondary', 'icon' => '?'];
+                    return '<button class="badge bg-' . $info['class'] . ' toggle-status" '
+                        . 'data-id="' . $row->id . '" '
+                        . 'data-status="' . $row->workStatus . '" '
+                        . 'title="' . $row->workStatus . '">' . $info['icon'] . ' ' . $row->workStatus . '</button>';
                 })
                 ->addColumn('action', function ($row) {
                     $action = '
@@ -358,11 +367,14 @@ class WorkController extends Controller
         $workers = Worker::all();
         $plots = PlotGD::all();
         $warehouses = WareHouseGD::where('id', 2)->get();
+        // $categories dùng cho các phần khác (đề xuất vật tư)
         $categories = Category::orderBy('name')->get();
+        // $categoriesSanLuong chỉ lấy danh mục thuộc Kho Sản Lượng (warehouseID=2)
+        $categoriesSanLuong = Category::where('warehouseID', 2)->orderBy('name')->get();
         $units     = UnitOfMeasure::orderBy('name')->get();
         $gentasks = GenTask::with('plants.variety', 'taskProductProposals.proposalProducts.product', 'taskProductProposals.proposalProducts.unit', 'pickings.productPickings.product.unit')->findOrFail($id);
         $plants = Plant::with('variety')->get();
-        return view('works.edit_work', compact('gardens', 'workers', 'works', 'plots', 'gentasks', 'plants', 'warehouses', 'categories', 'units'));
+        return view('works.edit_work', compact('gardens', 'workers', 'works', 'plots', 'gentasks', 'plants', 'warehouses', 'categories', 'categoriesSanLuong', 'units'));
     }
     public function update(Request $request, $id)
     {
@@ -539,8 +551,16 @@ class WorkController extends Controller
         $gens = GenTask::whereIn('id', $request->ids)->get();
 
         foreach ($gens as $g) {
-            $g->status = ($g->status === 'Hoàn thành') ? 'Chưa hoàn thành' : 'Hoàn thành';
+            $oldStatus = $g->workStatus;
+            $g->workStatus = ($g->workStatus === 'Hoàn thành' || $g->workStatus === 'Hoàn thành trễ') ? 'Đang chờ' : 'Hoàn thành';
             $g->save();
+
+            ActionHistory::create([
+                'user_id'     => Auth::id(),
+                'action_type' => 'status_update',
+                'model_type'  => 'GenTask',
+                'details'     => "Đã thay đổi trạng thái công việc '{$g->workName}' từ '{$oldStatus}' sang '{$g->workStatus}' (Cập nhật hàng loạt).",
+            ]);
         }
         return response()->json(['message' => 'Thành Công']);
     }
@@ -572,48 +592,157 @@ class WorkController extends Controller
         $request->validate([
             'id' => ['required', 'integer', 'exists:gen_tasks,id'],
         ]);
-        $t = GenTask::findOrFail($request->id);
-        if (in_array($t->workStatus, ['Hoàn thành', 'Hoàn thành trễ'], true)) {
-            $t->workStatus   = 'Đang chờ';
-            $t->completed_at = null;
+
+        $t    = GenTask::findOrFail($request->id);
+        $user = Auth::user();
+
+        // ── Bước 1: Đang chờ → Đang làm (Công nhân nhận việc) ──────────────
+        if ($t->workStatus === GenTask::STATUS_PENDING) {
+            $t->workStatus = GenTask::STATUS_IN_PROGRESS;
             $t->save();
+
+            ActionHistory::create([
+                'user_id'     => Auth::id(),
+                'action_type' => 'status_update',
+                'model_type'  => 'GenTask',
+                'details'     => "Công nhân '{$user->name}' đã nhận và bắt đầu công việc '{$t->workName}'.",
+            ]);
+
             return response()->json([
-                'success'  => true,
-                'status'   => $t->workStatus,   // 'Đang chờ'
-                'deadline' => 'pending',
-                'message'  => 'Đã chuyển về trạng thái Đang chờ.',
+                'success' => true,
+                'status'  => $t->workStatus,
+                'message' => 'Đã bắt đầu thực hiện công việc.',
             ]);
         }
-        $t->completed_at = $t->completed_at ?? now();
-        $deadlineAt = $t->dateEnd ? \Carbon\Carbon::parse($t->dateEnd)->endOfDay() : null;
-        $completedAt = $t->completed_at;
-        $deadline  = 'no_deadline';
-        $label     = 'Đúng hạn';
-        $lateDays  = 0;
-        if ($deadlineAt && $completedAt->gt($deadlineAt)) {
-            $t->workStatus = 'Hoàn thành trễ';
-            $deadline      = 'late';
-            $label         = 'Trễ';
-            $lateDays      = $deadlineAt->diffInDays($completedAt);
-            $tooltip       = "Hoàn thành TRỄ {$lateDays} ngày (hoàn thành: " . $completedAt->format('d/m/Y H:i') . ", hạn: " . $deadlineAt->format('d/m/Y H:i') . ")";
-        } else {
-            $t->workStatus = 'Hoàn thành';
-            $deadline      = $deadlineAt ? 'on_time' : 'no_deadline';
-            $tooltip       = $deadlineAt
-                ? "Hoàn thành ĐÚNG HẠN (hoàn thành: " . $completedAt->format('d/m/Y H:i') . ", hạn: " . $deadlineAt->format('d/m/Y H:i') . ")"
-                : "Hoàn thành (không có hạn)";
+
+        //  Đang làm → Chờ xác nhận (Công nhân báo hoàn thành) ─────
+        if ($t->workStatus === GenTask::STATUS_IN_PROGRESS) {
+            $t->workStatus   = GenTask::STATUS_PENDING_CONFIRM;
+            $t->completed_at = now(); // lưu thời điểm CN báo xong
+            $t->save();
+
+            ActionHistory::create([
+                'user_id'     => Auth::id(),
+                'action_type' => 'status_update',
+                'model_type'  => 'GenTask',
+                'details'     => "Công nhân '{$user->name}' báo hoàn thành '{$t->workName}', đang chờ tổ trưởng xác nhận.",
+            ]);
+
+            return response()->json([
+                'success' => true,
+                'status'  => $t->workStatus,
+                'message' => 'Đã gửi yêu cầu xác nhận lên tổ trưởng.',
+            ]);
         }
-        $t->save();
+
+        //Chờ xác nhận → Hoàn thành (Tổ trưởng xác nhận) ─────────
+        if ($t->workStatus === GenTask::STATUS_PENDING_CONFIRM) {
+            /** @var \App\Models\User $user */
+            if (!$user->hasAnyRole(['Admin', 'Tổ trưởng'])) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Chỉ tổ trưởng hoặc Admin mới có quyền xác nhận hoàn thành.',
+                ], 403);
+            }
+
+            $t->confirmed_by = $user->id;
+            $t->confirmed_at = now();
+
+            $completedAt = $t->completed_at ?? now();
+            $deadlineAt  = $t->dateEnd ? \Carbon\Carbon::parse($t->dateEnd)->endOfDay() : null;
+            $deadline    = 'no_deadline';
+            $label       = 'Đúng hạn';
+            $lateDays    = 0;
+
+            if ($deadlineAt && $completedAt->gt($deadlineAt)) {
+                $t->workStatus = GenTask::STATUS_DONE_LATE;
+                $deadline      = 'late';
+                $label         = 'Trễ';
+                $lateDays      = (int) $deadlineAt->diffInDays($completedAt);
+                $tooltip       = "Hoàn thành TRỄ {$lateDays} ngày (hoàn thành: " . $completedAt->format('d/m/Y H:i') . ", hạn: " . $deadlineAt->format('d/m/Y H:i') . ")";
+            } else {
+                $t->workStatus = GenTask::STATUS_DONE;
+                $deadline      = $deadlineAt ? 'on_time' : 'no_deadline';
+                $tooltip       = $deadlineAt
+                    ? "Hoàn thành ĐÚNG HẠN (hoàn thành: " . $completedAt->format('d/m/Y H:i') . ", hạn: " . $deadlineAt->format('d/m/Y H:i') . ")"
+                    : "Hoàn thành (không có hạn)";
+            }
+            $t->save();
+
+            ActionHistory::create([
+                'user_id'     => Auth::id(),
+                'action_type' => 'status_update',
+                'model_type'  => 'GenTask',
+                'details'     => "Tổ trưởng '{$user->name}' đã xác nhận hoàn thành '{$t->workName}': {$t->workStatus}.",
+            ]);
+
+            return response()->json([
+                'success'      => true,
+                'status'       => $t->workStatus,
+                'deadline'     => $deadline,
+                'label'        => $label,
+                'late_days'    => $lateDays,
+                'completed_at' => $t->completed_at?->toIso8601String(),
+                'confirmed_at' => $t->confirmed_at?->toIso8601String(),
+                'dateEnd'      => $deadlineAt?->toIso8601String(),
+                'tooltip'      => $tooltip ?? null,
+                'message'      => 'Xác nhận hoàn thành thành công.',
+            ]);
+        }
+
+        // ── Reset: Hoàn thành / Hoàn thành trễ → Đang chờ (Admin/Tổ trưởng) ─
+        if (in_array($t->workStatus, [GenTask::STATUS_DONE, GenTask::STATUS_DONE_LATE], true)) {
+            /** @var \App\Models\User $user */
+            if (!$user->hasAnyRole(['Admin', 'Tổ trưởng'])) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Chỉ tổ trưởng hoặc Admin mới có quyền đặt lại trạng thái.',
+                ], 403);
+            }
+
+            $t->workStatus   = GenTask::STATUS_PENDING;
+            $t->completed_at = null;
+            $t->confirmed_by = null;
+            $t->confirmed_at = null;
+            $t->save();
+
+            ActionHistory::create([
+                'user_id'     => Auth::id(),
+                'action_type' => 'status_update',
+                'model_type'  => 'GenTask',
+                'details'     => "Đã chuyển công việc '{$t->workName}' về trạng thái 'Đang chờ'.",
+            ]);
+
+            return response()->json([
+                'success' => true,
+                'status'  => GenTask::STATUS_PENDING,
+                'message' => 'Đã chuyển về trạng thái Đang chờ.',
+            ]);
+        }
+
+        return response()->json(['success' => false, 'message' => 'Trạng thái không hợp lệ.'], 422);
+    }
+
+    public function toggleStatus1(Request $request)
+    {
+        $request->validate([
+            'id' => ['required', 'integer', 'exists:works,id'],
+        ]);
+        $w = Work::findOrFail($request->id);
+        $w->status = ($w->status === 'Hoạt động') ? 'Không hoạt động' : 'Hoạt động';
+        $w->save();
+
+        ActionHistory::create([
+            'user_id'     => Auth::id(),
+            'action_type' => 'status_update',
+            'model_type'  => 'Work',
+            'details'     => "Đã thay đổi trạng thái loại công việc '{$w->workName}' sang '{$w->status}'.",
+        ]);
+
         return response()->json([
-            'success'      => true,
-            'status'       => $t->workStatus, // 'Hoàn thành' | 'Hoàn thành trễ'
-            'deadline'     => $deadline, // on_time | late | no_deadline
-            'label'        => $label,
-            'late_days'    => $lateDays,
-            'completed_at' => $t->completed_at?->toIso8601String(),
-            'dateEnd'      => $deadlineAt?->toIso8601String(),
-            'tooltip'      => $tooltip ?? null,
-            'message'      => 'Cập nhật trạng thái thành công.',
+            'success' => true,
+            'status'  => $w->status,
+            'message' => 'Cập nhật trạng thái thành công.',
         ]);
     }
 
@@ -774,8 +903,16 @@ class WorkController extends Controller
         $Aworks = Work::whereIn('id', $request->ids)->get();
 
         foreach ($Aworks as $g) {
+            $oldStatus = $g->status;
             $g->status = ($g->status === 'Hoạt động') ? 'Không hoạt động' : 'Hoạt động';
             $g->save();
+
+            ActionHistory::create([
+                'user_id'     => Auth::id(),
+                'action_type' => 'status_update',
+                'model_type'  => 'Work',
+                'details'     => "Đã thay đổi trạng thái loại công việc '{$g->workName}' từ '{$oldStatus}' sang '{$g->status}' (Cập nhật hàng loạt).",
+            ]);
         }
         return response()->json(['message' => 'Thành Công']);
     }

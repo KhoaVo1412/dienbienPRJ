@@ -429,11 +429,11 @@
         if (!selVar || !selYear) return;
         const varieties = new Set();
         const years = new Set();
-        treeLayer.graphics.forEach(g=>{
-            const a = g.attributes || {};
-            if (a.varietyName && a.varietyName !== `#undefined`) varieties.add(a.varietyName);
-            if (a.year!=null)  years.add(a.year);
-        });
+            treeLayer.graphics.forEach(g=>{
+                const a = g.attributes || {};
+                if (a.varietyName && a.varietyName !== `#undefined`) varieties.add(a.varietyName);
+                if (a.year!=null)  years.add(a.year);
+            });
         
         // Giữ lại giá trị đang chọn nếu có
         const oldVar = selVar.value;

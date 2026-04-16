@@ -79,6 +79,7 @@ class UserController extends Controller
         }
 
         $user->roless()->attach($request->roless);
+        $user->syncSpatieRoles();
 
         return redirect()->back()->with('success', 'Thêm người dùng thành công!');
     }
@@ -136,6 +137,7 @@ class UserController extends Controller
         $user->save();
 
         $user->roless()->sync($request->roless);
+        $user->syncSpatieRoles();
 
         return redirect()->back()->with('success', 'Cập nhật người dùng thành công!');
     }

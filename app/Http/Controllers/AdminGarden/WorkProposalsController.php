@@ -534,75 +534,67 @@ class WorkProposalsController extends Controller
                         'message' => 'Phiếu đã được duyệt trước đó.'
                     ]);
                 }
-                $current = $proposal->status ?? 'Chờ duyệt';
-                $next = ($current === 'Duyệt') ? 'Chờ duyệt' : 'Duyệt';
 
                 $items = TaskProductProposalProduct::where('taskproposalID', $proposal->id)->get();
+                $errors = [];
 
-                if ($next === 'Duyệt') {
-                    $errors = [];
+                // 1) Verify stock for all items
+                foreach ($items as $it) {
+                    $stock = InventoryStock::where('warehouseID', $it->warehouseID)
+                        ->where('productID', $it->productID)
+                        ->where('unitID', $it->unitID)
+                        ->lockForUpdate()
+                        ->first();
 
-                    foreach ($items as $it) {
-                        $stock = InventoryStock::where('warehouseID', $it->warehouseID)
-                            ->where('productID', $it->productID)
-                            ->where('unitID', $it->unitID)
-                            ->lockForUpdate()
-                            ->first();
-
-                        if (!$stock) {
-                            $errors[] = "Chưa có tồn kho (WH {$it->warehouseID}, SP {$it->productID}, ĐV {$it->unitID}).";
-                            continue;
-                        }
-                        if ($stock->quantity < $it->materialQuantity) {
-                            $errors[] = "Tồn không đủ cho SP {$it->productID} tại kho {$it->warehouseID} (cần {$it->materialQuantity}, còn {$stock->quantity}).";
-                            continue;
-                        }
+                    if (!$stock) {
+                        $errors[] = "Chưa có tồn kho (WH {$it->warehouseID}, PRODUCT {$it->productID}, UNIT {$it->unitID}).";
+                        continue;
                     }
-
-                    if (!empty($errors)) {
-                        return response()->json([
-                            'success' => false,
-                            'message' => 'Không thể duyệt do tồn kho không đủ/không hợp lệ.',
-                            'errors' => $errors
-                        ]);
-                    }
-
-                    foreach ($items as $it) {
-                        $stock = InventoryStock::where('warehouseID', $it->warehouseID)
-                            ->where('productID', $it->productID)
-                            ->where('unitID', $it->unitID)
-                            ->lockForUpdate()
-                            ->first();
-
-                        $stock->quantity = $stock->quantity - $it->materialQuantity;
-                        $stock->save();
-
-                        $it->status = 'Duyệt';
-                        $it->save();
-                    }
-                } else {
-                    foreach ($items as $it) {
-                        $it->status = 'Chờ duyệt';
-                        $it->save();
+                    if ($stock->quantity < $it->materialQuantity) {
+                        $errors[] = "Tồn không đủ cho PRODUCT {$it->productID} tại kho {$it->warehouseID} (cần {$it->materialQuantity}, còn {$stock->quantity}).";
+                        continue;
                     }
                 }
 
-                $proposal->status = $next;
+                if (!empty($errors)) {
+                    return response()->json([
+                        'success' => false,
+                        'message' => 'Không thể duyệt do tồn kho không đủ hoặc không hợp lệ.',
+                        'errors' => $errors
+                    ]);
+                }
+
+                // 2) Deduct stock and update item status
+                foreach ($items as $it) {
+                    $stock = InventoryStock::where('warehouseID', $it->warehouseID)
+                        ->where('productID', $it->productID)
+                        ->where('unitID', $it->unitID)
+                        ->lockForUpdate()
+                        ->first();
+
+                    $stock->quantity -= $it->materialQuantity;
+                    $stock->save();
+
+                    $it->status = 'Duyệt';
+                    $it->save();
+                }
+
+                // 3) Update proposal status and approval date
+                $proposal->status = 'Duyệt';
+                $proposal->approvalDate = now();
                 $proposal->save();
 
                 ActionHistory::create([
-                    'user_id' => Auth::id(),
-                    'action_type' => 'update_status',
-                    'model_type' => 'TaskProductProposal',
-                    'details' => "Đổi trạng thái đề xuất #{$proposal->id} sang {$next}",
+                    'user_id'     => Auth::id(),
+                    'action_type' => 'status_update',
+                    'model_type'  => 'TaskProductProposal',
+                    'details'     => "Đã duyệt đề xuất #{$proposal->id} và trừ tồn kho vật tư.",
                 ]);
 
                 return response()->json([
                     'success' => true,
-                    'status' => $proposal->status,
-                    'message' => $next === 'Duyệt'
-                        ? 'Đã duyệt và trừ tồn kho thành công.'
-                        : 'Đã chuyển về trạng thái Chờ duyệt.'
+                    'status'  => $proposal->status,
+                    'message' => 'Đã duyệt và trừ tồn kho thành công.'
                 ]);
             });
         } catch (\Throwable $e) {

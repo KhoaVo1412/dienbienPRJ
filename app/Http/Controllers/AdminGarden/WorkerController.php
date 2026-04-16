@@ -190,7 +190,7 @@ class WorkerController extends Controller
             'user_id' => Auth::id(),
             'action_type' => 'create',
             'model_type' => 'Worker',
-            'details' => "Đã tạo công nhân: " . $request->workers_name . " với mã: " . $request->workers_code,
+            'details' => "Đã tạo công nhân: " . $request->name . " với mã: " . $request->code_name,
         ]);
         return redirect()->route('workers.index')->with('message', 'Tạo công nhân thành công');
     }
@@ -278,15 +278,23 @@ class WorkerController extends Controller
     public function editMultiple(Request $request)
     {
         $request->validate([
-            'ids' => 'required|array',
-            'ids.*' => 'integer',
+            'ids'    => 'required|array',
+            'ids.*'  => 'integer',
         ]);
 
         $workers = Worker::whereIn('id', $request->ids)->get();
 
         foreach ($workers as $worker) {
+            $oldStatus = $worker->status;
             $worker->status = ($worker->status === 'Đang làm việc') ? 'Không hoạt động' : 'Đang làm việc';
             $worker->save();
+
+            ActionHistory::create([
+                'user_id'     => Auth::id(),
+                'action_type' => 'status_update',
+                'model_type'  => 'Worker',
+                'details'     => "Đã thay đổi trạng thái công nhân '{$worker->name}' từ '{$oldStatus}' sang '{$worker->status}' (Cập nhật hàng loạt).",
+            ]);
         }
         return response()->json(['message' => 'Thành Công']);
     }
@@ -305,7 +313,7 @@ class WorkerController extends Controller
                 'user_id' => Auth::id(),
                 'action_type' => 'delete',
                 'model_type' => 'Worker',
-                'details' => "Đã xóa công nhân: " . $worker->workers_name . " với mã: " . $worker->workers_code,
+                'details' => "Đã xóa công nhân: " . $worker->name . " với mã: " . $worker->code_name,
             ]);
         }
         return response()->json([
@@ -317,8 +325,17 @@ class WorkerController extends Controller
     {
         $worker = Worker::find($request->id);
         if ($worker) {
-            $worker->status = $worker->status == 'Đang làm việc' ? 'Nghỉ việc' : 'Đang làm việc';
+            $oldStatus = $worker->status;
+            $worker->status = ($worker->status == 'Đang làm việc') ? 'Nghỉ việc' : 'Đang làm việc';
             $worker->save();
+
+            ActionHistory::create([
+                'user_id'     => Auth::id(),
+                'action_type' => 'status_update',
+                'model_type'  => 'Worker',
+                'details'     => "Đã thay đổi trạng thái công nhân '{$worker->name}' từ '{$oldStatus}' sang '{$worker->status}'.",
+            ]);
+
             return response()->json(['success' => true, 'status' => $worker->status]);
         } else {
             return response()->json(['success' => false]);

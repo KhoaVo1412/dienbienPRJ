@@ -101,7 +101,7 @@ class DiseaseplanController extends Controller
     public function add(Request $request)
     {
         $diseases = Diseases::all();
-        $plants = Plant::with('variety')->get();
+        $plants = Plant::with(['variety', 'plot'])->get();
         $workers = Worker::all();
         $products = Product::all();
         return view('diseaseplan.add_diseaseplan', compact('products', 'diseases', 'plants', 'workers'));
@@ -176,7 +176,7 @@ class DiseaseplanController extends Controller
     public function edit($id)
     {
         $diseases = Diseases::all();
-        $plants = Plant::with('variety')->get();
+        $plants = Plant::with(['variety', 'plot'])->get();
         $workers = Worker::all();
         $products = Product::all();
         $diseaseplants = DiseasePlant::findOrFail($id);

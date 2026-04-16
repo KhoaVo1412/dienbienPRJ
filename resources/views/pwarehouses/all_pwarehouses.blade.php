@@ -158,7 +158,7 @@
                     <button type="button" class="btn btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
                 <div class="modal-body">
-                    Bạn chắc chắn muốn xóa Sản Lượng đã chọn?
+                    Bạn chắc chắn muốn xóa Phiếu Kho đã chọn?
                 </div>
                 <div class="modal-footer">
                     <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
@@ -207,7 +207,7 @@
                     }
                 },
                 ajax: {
-                    url: '{{ route('pwarehouses.index') }}',
+                    url: "{{ route('pwarehouses.index') }}",
                     type: 'GET',
                     data: function (d) {
                         d.start_date = $('#taskStartDate').val();
@@ -506,7 +506,7 @@
             }).then((result) => {
                 if (result.isConfirmed) {
                     $.ajax({
-                        url: '{{ route('farm.status') }}',
+                        url: "{{ route('pwarehouses.status') }}",
                         type: 'POST',
                         data: {
                             _token: '{{ csrf_token() }}',
@@ -523,7 +523,7 @@
                                 }
 
                                 Swal.fire({
-                                    text: 'Trạng thái của Sản Lượng đã được cập nhật.',
+                                    text: 'Trạng thái của Phiếu Kho đã được cập nhật.',
                                     icon: 'success',
                                     confirmButtonText: 'OK',
                                     timer: 3000

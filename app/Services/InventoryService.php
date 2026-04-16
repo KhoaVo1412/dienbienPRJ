@@ -2,8 +2,8 @@
 
 namespace App\Services;
 
-use App\Models\ModelGarden\InventoryStock;
-use App\Models\ModelGarden\InventoryTransaction;
+use App\Models\InventoryStock;
+use App\Models\InventoryTransaction;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use InvalidArgumentException;

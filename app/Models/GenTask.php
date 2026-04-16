@@ -13,9 +13,11 @@ class GenTask extends Model
 
     protected $table = 'gen_tasks';
 
-    public const STATUS_PENDING    = 'Đang chờ';
-    public const STATUS_DONE       = 'Hoàn thành';
-    public const STATUS_DONE_LATE  = 'Hoàn thành trễ';
+    public const STATUS_PENDING         = 'Đang chờ';
+    public const STATUS_IN_PROGRESS     = 'Đang làm';
+    public const STATUS_PENDING_CONFIRM = 'Chờ xác nhận';
+    public const STATUS_DONE            = 'Hoàn thành';
+    public const STATUS_DONE_LATE       = 'Hoàn thành trễ';
 
     protected $fillable = [
         'code',
@@ -25,6 +27,8 @@ class GenTask extends Model
         'workDate',
         'dateEnd',
         'completed_at',
+        'confirmed_by',
+        'confirmed_at',
         'TaskpropID',
         'plotID',
         'active',
@@ -37,7 +41,8 @@ class GenTask extends Model
     ];
     protected $casts = [
         'dateEnd'      => 'date',
-        'completed_at' => 'date',
+        'completed_at' => 'datetime',
+        'confirmed_at' => 'datetime',
     ];
 
     public function setDateEndAttribute($value): void

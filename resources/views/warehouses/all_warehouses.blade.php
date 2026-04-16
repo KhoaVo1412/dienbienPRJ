@@ -405,7 +405,7 @@
                     }
                 },
                 ajax: {
-                    url: '{{ route('warehouses.index') }}',
+                    url: "{{ route('warehouses.index') }}",
                     type: 'GET'
                 },
                 columns: [
@@ -606,10 +606,10 @@
             }).then((result) => {
                 if (result.isConfirmed) {
                     $.ajax({
-                        url: '{{ route('warehouses.status') }}',
+                        url: "{{ route('warehouses.status') }}",
                         type: 'POST',
                         data: {
-                            _token: '{{ csrf_token() }}',
+                            _token: "{{ csrf_token() }}",
                             id: id
                         },
                         success: function(response) {
@@ -726,7 +726,7 @@
                     }
                 },
                 ajax: {
-                    url: '{{ route('units.index') }}',
+                    url: "{{ route('units.index') }}",
                     type: 'GET'
                 },
                 columns: [{
@@ -923,10 +923,10 @@
             }).then((result) => {
                 if (result.isConfirmed) {
                     $.ajax({
-                        url: '{{ route('units.status') }}',
+                        url: "{{ route('units.status') }}",
                         type: 'POST',
                         data: {
-                            _token: '{{ csrf_token() }}',
+                            _token: "{{ csrf_token() }}",
                             id: id
                         },
                         success: function(response) {
@@ -1008,7 +1008,7 @@
                     }
                 },
                 ajax: {
-                    url: '{{ route('categories.index') }}',
+                    url: "{{ route('categories.index') }}",
                     type: 'GET'
                 },
                 columns: [
@@ -1203,10 +1203,10 @@
             }).then((result) => {
                 if (result.isConfirmed) {
                     $.ajax({
-                        url: '{{ route('categories.status') }}',
+                        url: "{{ route('categories.status') }}",
                         type: 'POST',
                         data: {
-                            _token: '{{ csrf_token() }}',
+                            _token: "{{ csrf_token() }}",
                             id: id
                         },
                         success: function(response) {

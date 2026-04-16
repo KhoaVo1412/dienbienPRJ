@@ -188,7 +188,7 @@
         </div>
     </div>
     <div class="modal fade" id="confirmModal" tabindex="-1" aria-labelledby="confirmModalLabel" aria-hidden="true">
-        <div class="modal-dialog">
+        <div class="modal-dialog modal-dialog-centered">
             <div class="modal-content">
                 <div class="modal-header">
                     <h5 class="modal-title" id="confirmModalLabel">Xác Nhận Cập Nhật</h5>
@@ -206,7 +206,7 @@
     </div>
     <!-- Modal Xoa -->
     <div class="modal fade" id="deleteModal" tabindex="-1" aria-labelledby="deleteModalLabel" aria-hidden="true">
-        <div class="modal-dialog">
+        <div class="modal-dialog modal-dialog-centered">
             <div class="modal-content">
                 <div class="modal-header">
                     <h5 class="modal-title" id="deleteModalLabel">Xác Nhận Xóa</h5>
@@ -260,7 +260,7 @@
                     }
                 },
                 ajax: {
-                    url: '{{ route('treesfelleds.index') }}',
+                    url: "{{ route('treesfelleds.index') }}",
                     type: 'GET',
                     data: function (d) {
                         d.detection_date = $('#detection_date').val(); 
@@ -326,13 +326,13 @@
             });
             $('#treesfelleds-table tbody').on('change', '.form-check-input', function() {
                 var workId = $(this).data('id');
-                toggleButtons();
-
+ 
                 if ($(this).prop('checked')) {
                     selectedRows.add(workId);
                 } else {
                     selectedRows.delete(workId);
                 }
+                toggleButtons();
                 console.log([...selectedRows]);
             });
 
@@ -429,11 +429,12 @@
             });
 
             function toggleButtons() {
-                var selected = $('#treesfelleds-table tbody .form-check-input:checked').length;
-                if (selected > 0) {
-                    $('#buttons-container').css('visibility', 'visible');
+                if (selectedRows.size > 0) {
+                    $('#edit-selected-btn').show();
+                    $('#delete-selected-btn').show();
                 } else {
-                    $('#buttons-container').css('visibility', 'hidden');
+                    $('#edit-selected-btn').hide();
+                    $('#delete-selected-btn').hide();
                 }
             }
 
@@ -464,7 +465,7 @@
             }).then((result) => {
                 if (result.isConfirmed) {
                     $.ajax({
-                        url: '{{ route('treesfelleds.status') }}',
+                        url: "{{ route('treesfelleds.status') }}",
                         type: 'POST',
                         data: {
                             _token: '{{ csrf_token() }}',
@@ -511,7 +512,7 @@
 </script>
 
 <style>
-    .modal-dialog {
+    #create-treesfelleds .modal-dialog {
         max-width: 90% !important;
         margin: 1.75rem auto;
     }

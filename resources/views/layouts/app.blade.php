@@ -142,7 +142,7 @@
             width: 100%;
             height: 60px;
             background-color: #00904a;
-            z-index: 1200;
+            z-index: 1050;
             display: flex;
             align-items: center;
             justify-content: space-between;
@@ -334,7 +334,7 @@
 
         /* Ensure sidebar wrapper is above the overlay */
         .sidebar-wrapper {
-            z-index: 1100 !important;
+            z-index: 1000 !important;
         }
     </style>
     <div id="app">
@@ -427,7 +427,7 @@
                             </a>
                         </li>
                         {{-- Quản Lý Vườn Cây --}}
-                        {{-- @hasanyrole('Admin|Quản Lý') --}}
+                        @hasanyrole('Admin|Quản Lý')
                         <li class="sidebar-item one-sub {{request()->is('factory/material-entry*') ? 'active' : ''}}">
                             <a href="{{ route('factory.material.entry') }}" class='sidebar-link'
                                 onclick="toggleActive(this)">
@@ -521,7 +521,7 @@
 
                             </ul>
                         </li>
-                        {{-- @endhasanyrole --}}
+                        @endhasanyrole
 
                         {{-- <li class="sidebar-item one-sub {{ request()->is('workers*') ? 'active' : '' }}">
                             <a href="{{route('workers.index')}}" class='sidebar-link' onclick="toggleActive(this)">
@@ -529,7 +529,7 @@
                                 <span>Công Nhân</span>
                             </a>
                         </li> --}}
-                        {{-- @hasanyrole('Admin|Quản Lý|Tổ Trưởng') --}}
+                        @hasanyrole('Admin|Quản Lý|Tổ Trưởng')
                         <li
                             class="sidebar-item has-sub {{ request()->is('duty*') || request()->is('edit-duty*') || request()->is('teams*') || request()->is('edit-teams*') 
                                 || request()->is('workers*') || request()->is('edit-workers*') || request()->is('add-workers*')  ? 'active' : '' }}">
@@ -576,8 +576,8 @@
                                 </li>
                             </ul>
                         </li>
-                        {{-- @endhasanyrole --}}
-                        {{-- @hasanyrole('Admin|Quản Lý|Tổ Trưởng|Công Nhân') --}}
+                        @endhasanyrole
+                        @hasanyrole('Admin|Quản Lý|Tổ Trưởng|Công Nhân')
                         {{-- Quản Lý Công việc --}}
                         <li class="sidebar-item has-sub {{ request()->is('works*') || request()->is('edit-works*') || request()->is('add-works*') ||
                                 request()->is('aworks*') || request()->is('edit-aworks*') ||
@@ -635,9 +635,9 @@
                                 </li> --}}
                             </ul>
                         </li>
-                        {{-- @endhasrole --}}
+                        @endhasanyrole
                         {{-- Quản Lý cây bệnh --}}
-                        {{-- @hasanyrole('Admin|Quản Lý|Tổ Trưởng|Công Nhân') --}}
+                        @hasanyrole('Admin|Quản Lý|Tổ Trưởng|Công Nhân')
                         <li class="sidebar-item has-sub {{ request()->is('diseaseplans*') || request()->is('add-diseaseplans*') ||  request()->is('edit-diseaseplans*') ||
                             request()->is('treatmentslips*') || request()->is('add-treatmentslips*') || request()->is('edit-treatmentslips*') ||
                             request()->is('materialproposals*') || request()->is('add-materialproposals*') || request()->is('edit-materialproposals*') ||
@@ -666,18 +666,18 @@
                                     <i class="fas fa-stethoscope text-white"></i>
                                     <a href="{{ route('treatmentslips.index') }}">Phiếu Trị</a>
                                 </li>
-                                {{-- @unlessrole('Công Nhân') --}}
+                                @unlessrole('Công Nhân')
                                 <li
                                     class="submenu-item d-flex align-items-center ms-4 mb-1 {{ Route::is('materialproposals.index') || Route::is('materialproposals.add') || Route::is('materialproposals.edit') ? 'active' : '' }}">
                                     <i class="fas fa-clipboard-check text-white"></i>
                                     <a href="{{ route('materialproposals.index') }}">Đề Xuất Vật Tư</a>
                                 </li>
-                                {{-- @endunlessrole --}}
+                                @endunlessrole
                             </ul>
                         </li>
-                        {{-- @endhasrole --}}
+                        @endhasanyrole
                         {{-- Quản Lý cây đỗ --}}
-                        {{-- @hasanyrole('Admin|Quản Lý|Tổ Trưởng|Công Nhân') --}}
+                        @hasanyrole('Admin|Quản Lý|Tổ Trưởng|Công Nhân')
                         <li class="sidebar-item one-sub {{ request()->is('treesfelleds*') ? 'active' : '' }}">
                             <a href="{{ route('treesfelleds.index') }}" class='sidebar-link'
                                 onclick="toggleActive(this)">
@@ -712,10 +712,10 @@
                                 <span>Cây Gãy/Đổ</span>
                             </a>
                         </li>
-                        {{-- @endhasanyrole --}}
+                        @endhasanyrole
 
                         {{-- Quản Lý kho --}}
-                        {{-- @hasanyrole('Admin|Quản Lý Kho|Quản Lý') --}}
+                        @hasanyrole('Admin|Quản Lý Kho|Quản Lý')
                         <li class="sidebar-item has-sub {{ request()->is('units*') || request()->is('edit-units*') 
                             || request()->is('warehouses*') || request()->is('edit-warehouses*') 
                             || request()->is('categories*') || request()->is('edit-categories*')
@@ -816,10 +816,10 @@
                                 </li>
                             </ul>
                         </li>
-                        {{-- @endhasanyrole --}}
+                        @endhasanyrole
 
                         {{-- Quản Lý Tài Khoản --}}
-                        {{-- @hasanyrole('Admin|Quản Lý Tài Khoản') --}}
+                        @hasanyrole('Admin|Quản Lý Tài Khoản')
                         <li class="sidebar-item has-sub {{ request()->is('add-permissions*') || request()->is('edit-permissions*') || request()->is('give-permission*') || request()->is('all-permissions*') 
                                 || request()->is('add-roles*') || request()->is('edit-roles*') || request()->is('all-roles*')
                                 || request()->is('add-users*') || request()->is('edit-users*') || request()->is('all-users*')
@@ -860,8 +860,8 @@
                                     </li>
                                 </ul>
                         </li>
-                        {{-- @endhasanyrole --}}
-                        {{-- @hasanyrole('Admin|Cấu Hình Trang Chủ|Cấu Hình Đăng Nhập|Cấu Hình Map') --}}
+                        @endhasanyrole
+                        @hasanyrole('Admin|Cấu Hình Trang Chủ|Cấu Hình Đăng Nhập|Cấu Hình Map')
                         <li class="sidebar-item one-sub {{ request()->is('setting*') 
                             || request()->is('check-login*') || request()->is('check-action*') ? 'active' : '' }}">
                             <a href="{{ route('setting.index') }}" class='sidebar-link' onclick="toggleActive(this)">
@@ -871,7 +871,7 @@
                                 <span>Cài đặt</span>
                             </a>
                         </li>
-                        {{-- @endhasanyrole --}}
+                        @endhasanyrole
                         <!-- <li class="sidebar-item" style="margin-left: 25%;margin-top: 25px;">
                             <button class="btn btn-sm btn-dx"
                                 style="border-radius: 7px;background-color: rgb(206, 43, 43);">
@@ -1536,7 +1536,7 @@ Session::put('error', null);
     document.addEventListener('DOMContentLoaded', function() {
             Toast.fire({
                 icon: 'error',
-                title: '{{ session('toast_error') }}'
+                title: "{{ session('toast_error') }}"
             });
             // Hoặc dùng SweetAlert2:
             // Swal.fire('Lỗi', '{{ session('toast_error') }}', 'error');

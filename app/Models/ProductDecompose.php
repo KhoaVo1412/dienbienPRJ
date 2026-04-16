@@ -13,6 +13,7 @@ class ProductDecompose extends Model
     protected $fillable = [
         'productID',
         'decomposeID',
+        'oldStockID',
         'productDecomposeID',
         'unitDecomposeID',
         'productUnitID',

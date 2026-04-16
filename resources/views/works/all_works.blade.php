@@ -545,65 +545,105 @@
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11.3.5/dist/sweetalert2.min.js"></script>
 
 <script>
-    $(document).on('click', '.toggle-status', function(e) {
+    // Bản đồ trạng thái → class badge + icon
+    const STATUS_MAP = {
+        'Đang chờ':       { cls: 'bg-secondary',           icon: '⏳' },
+        'Đang làm':       { cls: 'bg-primary',             icon: '🔄' },
+        'Chờ xác nhận':   { cls: 'bg-warning text-dark',   icon: '🔔' },
+        'Hoàn thành':     { cls: 'bg-success',             icon: '✅' },
+        'Hoàn thành trễ': { cls: 'bg-danger',              icon: '⚠️' },
+    };
+
+    // Bản đồ trạng thái → tiêu đề confirm dialog
+    const CONFIRM_TEXT = {
+        'Đang chờ':       { title: 'Nhận việc?',          text: 'Bạn muốn bắt đầu thực hiện công việc này?' },
+        'Đang làm':       { title: 'Hoàn thành?',         text: 'Bạn muốn báo hoàn thành công việc này (chờ tổ trưởng xác nhận)?' },
+        'Chờ xác nhận':   { title: 'Xác nhận hoàn thành?',text: 'Bạn (tổ trưởng) xác nhận công việc này đã hoàn thành?' },
+        'Hoàn thành':     { title: 'Đặt lại trạng thái?', text: 'Bạn muốn chuyển công việc về "Đang chờ"?' },
+        'Hoàn thành trễ': { title: 'Đặt lại trạng thái?', text: 'Bạn muốn chuyển công việc về "Đang chờ"?' },
+    };
+
+    $(document).on('click', '.toggle-status', function (e) {
         e.preventDefault();
         e.stopPropagation();
-        const button = $(this);
-        const id     = button.data('id');
+
+        const button    = $(this);
+        const id        = button.data('id');
+        const curStatus = button.data('status') || button.text().trim();
+        const confirm   = CONFIRM_TEXT[curStatus] || { title: 'Xác nhận?', text: 'Thay đổi trạng thái công việc này?' };
+
         Swal.fire({
-            title: "Xác nhận thay đổi",
-            text: "Bạn có chắc chắn muốn thay đổi trạng thái của Công Việc này?",
-            icon: "warning",
-            showCancelButton: true,
-            confirmButtonColor: "#3085d6",
-            cancelButtonColor: "#d33",
-            confirmButtonText: "Thay đổi",
-            cancelButtonText: "Hủy"
+            title: confirm.title,
+            text:  confirm.text,
+            icon:  'question',
+            showCancelButton:     true,
+            confirmButtonColor:   '#3085d6',
+            cancelButtonColor:    '#d33',
+            confirmButtonText:    'Đồng ý',
+            cancelButtonText:     'Hủy'
         }).then((result) => {
             if (!result.isConfirmed) return;
-            const oldText = button.text();
+
             button.prop('disabled', true);
+
             $.ajax({
-            url: '{{ route('works.status') }}',
-            type: 'POST',
-            dataType: 'json',
-            data: {
-                _token: '{{ csrf_token() }}',
-                id: id
-            },
-            success: function(res) {
-                if (!res || !res.success) {
-                Swal.fire({ text: (res && res.message) || 'Không thể thay đổi trạng thái của Công Việc.', icon: 'error', timer: 3000 });
-                button.text(oldText);
-                return;
+                url:      '{{ route('works.status') }}',
+                type:     'POST',
+                dataType: 'json',
+                data: {
+                    _token: '{{ csrf_token() }}',
+                    id: id
+                },
+                success: function (res) {
+                    if (!res || !res.success) {
+                        Swal.fire({
+                            icon:  'error',
+                            text:  (res && res.message) || 'Không thể thay đổi trạng thái.',
+                            timer: 3500
+                        });
+                        button.prop('disabled', false);
+                        return;
+                    }
+
+                    // Cập nhật badge
+                    const info = STATUS_MAP[res.status] || { cls: 'bg-secondary', icon: '?' };
+                    button
+                        .removeClass('bg-secondary bg-primary bg-warning bg-success bg-danger text-dark')
+                        .addClass(info.cls)
+                        .text(info.icon + ' ' + res.status)
+                        .data('status', res.status)       // cập nhật data-status cho lần click tiếp
+                        .attr('data-status', res.status);
+
+                    // Tooltip (nếu có)
+                    if (res.tooltip) {
+                        button.attr('title', res.tooltip);
+                        try {
+                            const tip = bootstrap.Tooltip.getInstance(button[0]);
+                            if (tip) tip.dispose();
+                            new bootstrap.Tooltip(button[0]);
+                        } catch (_) {}
+                    }
+
+                    Swal.fire({
+                        icon:  'success',
+                        text:  res.message || 'Trạng thái đã được cập nhật.',
+                        timer: 2500,
+                        showConfirmButton: false
+                    });
+                },
+                error: function (xhr) {
+                    let msg = 'Không thể thay đổi trạng thái, vui lòng thử lại.';
+                    if (xhr.status === 403) {
+                        msg = (xhr.responseJSON && xhr.responseJSON.message)
+                            || 'Bạn không có quyền thực hiện thao tác này.';
+                    } else if (xhr.status === 419) {
+                        msg = 'Phiên CSRF hết hạn. Vui lòng tải lại trang.';
+                    }
+                    Swal.fire({ icon: 'error', text: msg, timer: 3500 });
+                },
+                complete: function () {
+                    button.prop('disabled', false);
                 }
-                const classMap = {
-                'Đang chờ':        'bg-danger',
-                'Hoàn thành':      'bg-success',
-                'Hoàn thành trễ':  'bg-warning text-dark'
-                };
-                button.removeClass('bg-success bg-danger bg-warning text-dark')
-                    .addClass(classMap[res.status] || 'bg-secondary')
-                    .text(res.status);
-                if (res.tooltip) {
-                button.attr('title', res.tooltip);
-                try {
-                    const tip = bootstrap.Tooltip.getInstance(button[0]);
-                    if (tip) tip.dispose();
-                    new bootstrap.Tooltip(button[0]);
-                } catch (e) {}
-                }
-                Swal.fire({ text: res.message || 'Trạng thái đã được cập nhật.', icon: 'success', timer: 2500 });
-            },
-            error: function(xhr) {
-                let msg = 'Không thể thay đổi trạng thái, vui lòng thử lại.';
-                if (xhr && xhr.status === 419) msg = 'Phiên CSRF hết hạn. Vui lòng tải lại trang.';
-                Swal.fire({ text: msg, icon: 'error', timer: 3000 });
-                button.text(oldText);
-            },
-            complete: function() {
-                button.prop('disabled', false);
-            }
             });
         });
     });

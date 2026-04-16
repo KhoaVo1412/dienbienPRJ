@@ -130,7 +130,7 @@
                             <th scope="col">Số Lượng </th>
                             <th scope="col">Đơn Vị </th>
                             <th scope="col">Trạng Thái</th>
-                            <th scope="col">Thao Tác</th>
+                            <!-- <th scope="col">Thao Tác</th> -->
                         </tr>
                     </thead>
                     <tbody>
@@ -146,7 +146,7 @@
                             <th scope="col">Số Lượng </th>
                             <th scope="col">Đơn Vị </th>
                             <th scope="col">Trạng Thái</th>
-                            <th scope="col">Thao Tác</th>
+                            <!-- <th scope="col">Thao Tác</th> -->
                         </tr>
                     </tfoot>
                 </table>
@@ -277,7 +277,7 @@
                         data: 'status',
                         name: 'status'
                     },
-                    { data: 'action', name: 'action', orderable: false, searchable: false }
+                    // { data: 'action', name: 'action', orderable: false, searchable: false }
                 ],
                 rowCallback: function(row, data) {
                     $(row).attr('data-id', data.id);

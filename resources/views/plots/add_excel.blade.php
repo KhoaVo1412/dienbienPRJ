@@ -7,7 +7,7 @@
             <nav>
                 <ol class="breadcrumb mb-0">
                     <li class="breadcrumb-item"><a href="javascript:void(0);">Trang Chủ</a></li>
-                    <li class="breadcrumb-item"><a href="{{ route('plots.index') }}">Danh Sách</a></li>
+                    <li class="breadcrumb-item"><a href="{{ route('plotsGD.index') }}">Danh Sách</a></li>
                     <li class="breadcrumb-item active" aria-current="page">Thêm Lô Excel</li>
                 </ol>
             </nav>

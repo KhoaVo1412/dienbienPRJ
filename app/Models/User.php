@@ -102,4 +102,15 @@ class User extends Authenticatable implements JWTSubject, Auditable
     {
         return $this->roless()->where('name', $role)->exists();
     }
+
+    /**
+     * Synchronizes legacy roless to Spatie roles
+     */
+    public function syncSpatieRoles()
+    {
+        $roleNames = $this->roless()->pluck('name')->toArray();
+        if (!empty($roleNames)) {
+            $this->syncRoles($roleNames);
+        }
+    }
 }

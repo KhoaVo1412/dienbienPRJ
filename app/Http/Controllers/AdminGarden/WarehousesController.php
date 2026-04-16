@@ -84,7 +84,7 @@ class WarehousesController extends Controller
             'code' => 'required',
             'status' => 'nullable',
         ]);
-        // $existingWareHouse = WareHouseGD::where('farm_name', $request->farm_name)->first();
+        // $existingWareHouse = WareHouseGD::where('name', $request->name)->first();
         $existingCode = WareHouseGD::where('code', $request->code)->first();
 
         if ($existingCode) {
@@ -94,11 +94,11 @@ class WarehousesController extends Controller
         //     return redirect()->back()->with(['error' => 'Tên kho này đã tồn tại!']);
         // }
 
-        // $farmNameSlug = Str::slug($request->farm_name, '_');
-        // $prefix = '#' . $farmNameSlug . '_';
+        // $wareNameSlug = Str::slug($request->ware_name, '_');
+        // $prefix = '#' . $wareNameSlug . '_';
         // do {
         //     $randomCode = $prefix . rand(100, 999);
-        // } while (WareHouseGD::where('farm_code', $randomCode)->exists());
+        // } while (WareHouseGD::where('code', $randomCode)->exists());
         WareHouseGD::create([
             'name' => $request->name,
             'code' => $request->code,
@@ -120,10 +120,15 @@ class WarehousesController extends Controller
     }
     public function update(Request $request, $id)
     {
-        $existingWareHouse = WareHouseGD::where('name', $request->name)->where('id', '!=', $id)->first();
+        $request->validate([
+            'name' => 'required',
+            'code' => 'required',
+            'status' => 'nullable',
+        ]);
 
-        if ($existingWareHouse) {
-            return redirect()->back()->with(['error' => 'Tên kho này đã tồn tại!']);
+        $warehouses = WareHouseGD::find($id);
+        if (!$warehouses) {
+            return redirect()->back()->with('error', 'Kho không tồn tại');
         }
 
         $existingWareHouse = WareHouseGD::where(function ($query) use ($request, $id) {
@@ -135,19 +140,11 @@ class WarehousesController extends Controller
             if ($existingWareHouse->name === $request->name) {
                 return redirect()->back()->with(['error' => 'Tên kho này đã tồn tại!']);
             }
-            if ($existingWareHouse->farm_code === $request->farm_code) {
+            if ($existingWareHouse->code === $request->code) {
                 return redirect()->back()->with(['error' => 'Mã kho này đã tồn tại!']);
             }
         }
-        $warehouses = WareHouseGD::find($id);
-        if (!$warehouses) {
-            return redirect()->back()->with('error', 'Kho không tồn tại');
-        }
-        $request->validate([
-            'name' => 'required',
-            'code' => 'required',
-            'status' => 'nullable',
-        ]);
+
         $warehouses->update([
             'name' => $request->name,
             'code' => $request->code,
@@ -164,6 +161,9 @@ class WarehousesController extends Controller
     public function destroy($id)
     {
         $warehouses = WareHouseGD::find($id);
+        if (!$warehouses) {
+            return redirect()->back()->with('error', 'Kho không tồn tại.');
+        }
         $warehouses->delete();
         Session::put('message', 'Xóa thành công.');
         return redirect()->back();
@@ -177,9 +177,18 @@ class WarehousesController extends Controller
 
         $warehouses = WareHouseGD::whereIn('id', $request->ids)->get();
 
-        foreach ($warehouses as $farm) {
-            $farm->status = ($farm->status === 'Hoạt động') ? 'Không hoạt động' : 'Hoạt động';
-            $farm->save();
+        foreach ($warehouses as $ware) {
+            $oldStatus = $ware->status;
+            $newStatus = ($ware->status === 'Hoạt động') ? 'Không hoạt động' : 'Hoạt động';
+            $ware->status = $newStatus;
+            $ware->save();
+
+            \App\Models\ActionHistory::create([
+                'user_id' => Auth::id(),
+                'action_type' => 'update',
+                'model_type' => 'Warehouse',
+                'details' => "Đã thay đổi trạng thái kho (hàng loạt): " . $ware->name . " từ " . $oldStatus . " sang " . $newStatus,
+            ]);
         }
         return response()->json(['message' => 'Thành Công']);
     }
@@ -193,12 +202,12 @@ class WarehousesController extends Controller
 
         WareHouseGD::whereIn('id', $request->ids)->delete();
 
-        foreach ($warehousesToDelete as $farm) {
+        foreach ($warehousesToDelete as $ware) {
             ActionHistory::create([
                 'user_id' => Auth::id(),  // ID của người thực hiện hành động
                 'action_type' => 'delete',  // Loại hành động "delete"
                 'model_type' => 'WareHouse',  // Model "WareHouse"
-                'details' => "Đã xóa kho: " . $farm->farm_name . " với mã: " . $farm->farm_code,
+                'details' => "Đã xóa kho: " . $ware->name . " với mã: " . $ware->code,
             ]);
         }
         return response()->json([
@@ -208,11 +217,21 @@ class WarehousesController extends Controller
     }
     public function toggleStatus(Request $request)
     {
-        $farm = WareHouseGD::find($request->id);
-        if ($farm) {
-            $farm->status = $farm->status == 'Hoạt động' ? 'Không hoạt động' : 'Hoạt động';
-            $farm->save();
-            return response()->json(['success' => true, 'status' => $farm->status]);
+        $ware = WareHouseGD::find($request->id);
+        if ($ware) {
+            $oldStatus = $ware->status;
+            $newStatus = $ware->status == 'Hoạt động' ? 'Không hoạt động' : 'Hoạt động';
+            $ware->status = $newStatus;
+            $ware->save();
+
+            \App\Models\ActionHistory::create([
+                'user_id' => Auth::id(),
+                'action_type' => 'update',
+                'model_type' => 'Warehouse',
+                'details' => "Đã thay đổi trạng thái kho: " . $ware->name . " từ " . $oldStatus . " sang " . $newStatus,
+            ]);
+
+            return response()->json(['success' => true, 'status' => $ware->status]);
         } else {
             return response()->json(['success' => false]);
         }
@@ -348,6 +367,9 @@ class WarehousesController extends Controller
     public function destroy_u($id)
     {
         $units = UnitOfMeasure::find($id);
+        if (!$units) {
+            return redirect()->back()->with('error', 'Đơn vị không tồn tại.');
+        }
         $units->delete();
         Session::put('message', 'Xóa thành công.');
         return redirect()->back();
@@ -381,7 +403,7 @@ class WarehousesController extends Controller
                 'user_id' => Auth::id(),
                 'action_type' => 'delete',
                 'model_type' => 'UnitOfMeasure',
-                'details' => "Đã xóa đơn vị vật tư: " . $c->name . " với mã: " . $c->c_code,
+                'details' => "Đã xóa đơn vị vật tư: " . $c->name . " với mã: " . $c->code,
             ]);
         }
         return response()->json([
@@ -549,6 +571,9 @@ class WarehousesController extends Controller
     public function destroy_c($id)
     {
         $categories = Category::find($id);
+        if (!$categories) {
+            return redirect()->back()->with('error', 'Danh mục không tồn tại.');
+        }
         $categories->delete();
         Session::put('message', 'Xóa thành công.');
         return redirect()->back();
@@ -583,7 +608,7 @@ class WarehousesController extends Controller
                 'user_id' => Auth::id(),
                 'action_type' => 'delete',
                 'model_type' => 'Category',
-                'details' => "Đã xóa danh mục vật tư: " . $c->name . " với mã: " . $c->c_code,
+                'details' => "Đã xóa danh mục vật tư: " . $c->name,
             ]);
         }
         return response()->json([

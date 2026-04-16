@@ -211,7 +211,7 @@ class PlotController extends Controller
                        <button class="btn btn-info btn-sm view-map" data-id_plot="' . $row->id . '">
                             <i class="fas fa-map-marker-alt"></i>
                         </button>
-                            <a href="/edit-plots/' . $row->id . '" class="btn btn-sm btn-primary">
+                            <a href="/edit-plotsGD/' . $row->id . '" class="btn btn-sm btn-primary">
                                 <i class="fas fa-edit"></i>
                             </a>
                             <a class="btn btn-danger btn-sm" data-bs-toggle="modal" data-bs-target="#deleteModal' . $row->id . '">

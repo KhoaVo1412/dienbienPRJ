@@ -108,17 +108,14 @@ class OutputController extends Controller
     }
     public function add()
     {
-        $warehouseId = 2;
-        $pairs = InvoiceProduct::query()
+        $warehouseId = config('garden.production_warehouse_id', 2);
+
+        // Lấy từ tồn kho thực tế thay vì invoice_products
+        $stocks = InventoryStock::with(['product:id,name', 'unit:id,name'])
             ->where('warehouseID', $warehouseId)
-            ->with([
-                'product:id,name',
-                'unit:id,name',
-            ])
-            ->select('productID', 'unitID')
-            ->distinct()
+            ->where('quantity', '>', 0)
             ->get();
-        $productsGrouped = $pairs->groupBy('productID')->map(function ($rows) {
+        $productsGrouped = $stocks->groupBy('productID')->map(function ($rows) {
             $first = $rows->first();
             return [
                 'id'    => $first->productID,
@@ -133,7 +130,6 @@ class OutputController extends Controller
         })->values()->toArray();
 
         $warehouses = WareHouseGD::where('id', $warehouseId)->get();
-
         $units = UnitOfMeasure::all();
 
         return view('outputs.add_outputs', compact('warehouses', 'productsGrouped', 'units'));
@@ -280,6 +276,12 @@ class OutputController extends Controller
     public function destroy($id)
     {
         $outputs = Invoice::find($id);
+        if (!$outputs) {
+            return redirect()->back()->with('error', 'Phiếu không tồn tại.');
+        }
+        if ($outputs->status === 'Duyệt') {
+            return redirect()->back()->with('error', 'Không thể xóa phiếu đã được duyệt.');
+        }
         $outputs->delete();
         Session::put('message', 'Xóa thành công.');
         return redirect()->back();

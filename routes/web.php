@@ -387,19 +387,15 @@ Route::middleware(['login'])->group(function () {
         $products = App\Models\Product::where('categoryID', $categoryID)->get();
         return response()->json($products);
     });
+    Route::get('/api/works-by-category/{categoryID}', function ($categoryID) {
+        // $products = App\Models\Product::where('categoryID', $categoryID)->get(['id', 'name']);
+        $products = App\Models\Product::where('categoryID', $categoryID)->get();
+        return response()->json($products);
+    });
     Route::post('/pickings/{id}/toggle-active', [PWareHouseController::class, 'toggleActive'])
         ->name('pickings.toggleActive');
 
     Route::get('/product/{id}/unit', [PWareHouseController::class, 'getUnit']);
-
-    Route::get('/workevs', [WorkerEvaluationController::class, 'index'])->name('workevs.index');
-    Route::post('/save-workevs', [WorkerEvaluationController::class, 'save'])->name('workevs.save');
-    Route::get('/edit-workevs/{id}', [WorkerEvaluationController::class, 'edit'])->name('workevs.edit');
-    Route::post('/workevs/update/{id}', [WorkerEvaluationController::class, 'update'])->name('workevs.update');
-    Route::get('workevs/delete/{id}', [WorkerEvaluationController::class, 'destroy'])->name('workevs.delete');
-    Route::post('/workevs/edit-multiple', [WorkerEvaluationController::class, 'editMultiple'])->name('workevs.editMultiple');
-    Route::post('/workevs/delete-multiple', [WorkerEvaluationController::class, 'deleteMultiple'])->name('workevs.deleteMultiple');
-    Route::post('/toggle-workevs-status', [WorkerEvaluationController::class, 'toggleStatus'])->name('workevs.status');
 
     Route::get('/decomposes', [DecomposeController::class, 'index'])->name('decomposes.index');
     Route::get('/add-decomposes', [DecomposeController::class, 'add'])->name('decomposes.add');
@@ -591,8 +587,6 @@ Route::middleware(['login'])->group(function () {
     // Thêm khu vực trồng bằng excel
     Route::get('/add-excel', [PlotImportController::class, 'add_excel'])->name('add-excel');
     Route::post('/import-plots', [PlotImportController::class, 'importExcel'])->name('import-plots');
-    Route::get('/edit-excel', [UpdatePlantingAreaImportController::class, 'edit_excel'])->name('edit-excel');
-    Route::post('/edit-import-plantingareas', [UpdatePlantingAreaImportController::class, 'importExcel'])->name('edit-import-plantingareas');
 
     // Báo cáo
     Route::get('/report', [ReportController::class, 'index'])->name('report.index');

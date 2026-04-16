@@ -119,7 +119,7 @@
                         <div class="form-row">
                             <div class="form-group">
                                 <label class="form-lable">Loại Công Việc</label>
-                                <select name="workID" class="form-select" required>
+                                <select name="workID" class="form-select" readonly>
                                     <option value="">Chọn loại công việc</option>
                                     @foreach ($works as $w)
                                     <option value="{{ $w->id }}" @if ($gentasks->workID == $w->id) selected @endif>
@@ -318,7 +318,7 @@
                                                         data-preselect-product="{{ $prodId }}"
                                                         onchange="onCategoryChange(this)">
                                                         <option value="">Chọn danh mục</option>
-                                                        @foreach($categories as $category)
+                                                        @foreach($categoriesSanLuong as $category)
                                                         <option value="{{ $category->id }}" {{ $catId==$category->
                                                             id?'selected':'' }}>
                                                             {{ $category->name }}
@@ -389,7 +389,7 @@
                                                         data-picking="{{ $picking->id }}"
                                                         onchange="onCategoryChange(this)">
                                                         <option value="">Chọn danh mục</option>
-                                                        @foreach($categories as $category)
+                                                        @foreach($categoriesSanLuong as $category)
                                                         <option value="{{ $category->id }}">{{ $category->name }}
                                                         </option>
                                                         @endforeach
@@ -496,7 +496,7 @@
         if (unitHidden) unitHidden.value = '';
         return;
         }
-        fetch(`/api/products-by-category/${categoryID}`)
+        fetch(`/api/works-by-category/${categoryID}`)
         .then(r => r.json())
         .then(list => {
             let html = '<option value="">Chọn sản phẩm</option>';
@@ -558,7 +558,7 @@
                         data-index="${index}" data-picking="${pickingId}"
                         onchange="onCategoryChange(this)">
                 <option value="">Chọn danh mục</option>
-                @foreach($categories as $c)
+                @foreach($categoriesSanLuong as $c)
                     <option value="{{ $c->id }}">{{ $c->name }}</option>
                 @endforeach
                 </select>

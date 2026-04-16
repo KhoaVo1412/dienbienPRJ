@@ -303,6 +303,14 @@
     decorateOriginalProductSelect(e.target, stockIndex);
     // Sync container
     syncLeftContainer(container, stockIndex);
+
+    // Tự động chọn vật tư mới giống vật tư cũ (nếu chưa chọn)
+    const productId = e.target.value;
+    const newProdSel = container.querySelector('.new-product-select');
+    if (newProdSel && !newProdSel.value) {
+        newProdSel.value = productId;
+    }
+
     // Cập nhật đơn vị bên phải (loại trừ đơn vị gốc), giữ preselect nếu có
     const leftUnitId   = e.target.selectedOptions?.[0]?.dataset?.unit || '';
     const rightUnitSel = container.querySelector('.new-unit-select');

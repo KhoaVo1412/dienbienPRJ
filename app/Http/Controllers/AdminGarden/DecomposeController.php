@@ -119,46 +119,6 @@ class DecomposeController extends Controller
         }
         return view('decomposes.all_decomposes', compact('warehouses', 'decomposes', 'workers'));
     }
-    public function approve($id)
-    {
-        DB::beginTransaction();
-
-        try {
-            $decompose = Decompose::with(['items', 'warehouse'])->findOrFail($id);
-
-            if ($decompose->status === 'Duyệt') {
-                return back()->with('warning', 'Phiếu này đã được duyệt.');
-            }
-
-            foreach ($decompose->items as $item) {
-                $stockOld = InventoryStock::where('productID', $item->productID)
-                    ->where('warehouseID', $decompose->warehouseID)
-                    ->first();
-
-                if (!$stockOld || $stockOld->quantity < $item->quantityDecompose) {
-                    throw new \Exception("Không đủ vật tư gốc trong kho để phân rã.");
-                }
-
-                $stockOld->decrement('quantity', $item->quantityDecompose);
-                InventoryStock::updateOrCreate(
-                    [
-                        'productID' => $item->productDecomposeID,
-                        'warehouseID' => $decompose->warehouseID
-                    ],
-                    [
-                        'quantity' => DB::raw('quantity + ' . $item->quantityProduct)
-                    ]
-                );
-            }
-            $decompose->update(['status' => 'Duyệt']);
-
-            DB::commit();
-            return back()->with('success', 'Duyệt phân rã thành công và cập nhật tồn kho.');
-        } catch (\Exception $e) {
-            DB::rollBack();
-            return back()->with('error', 'Lỗi khi duyệt phân rã: ' . $e->getMessage());
-        }
-    }
 
     public function add()
     {
@@ -232,13 +192,13 @@ class DecomposeController extends Controller
                 ProductDecompose::create([
                     'decomposeID'         => $decompose->id,
                     'oldStockID'          => $stock->id,                // <-- thêm cột này vào bảng/Model nếu chưa có
-                    'productID'           => $m['productID'],           // gốc
-                    'productUnitID'       => $m['productUnitID'],       // đơn vị gốc
-                    'quantityProduct'     => $m['quantityProduct'],     // số lượng trừ
+                    'productID'           => $m['productID'],           
+                    'productUnitID'       => $m['productUnitID'],       
+                    'quantityProduct'     => $m['quantityProduct'],
 
-                    'productDecomposeID'  => $m['productDecomposeID'],  // mới
-                    'unitDecomposeID'     => $m['unitDecomposeID'],     // đơn vị mới
-                    'quantityDecompose'   => $m['quantityDecompose'],   // số lượng cộng
+                    'productDecomposeID'  => $m['productDecomposeID'],  
+                    'unitDecomposeID'     => $m['unitDecomposeID'],     
+                    'quantityDecompose'   => $m['quantityDecompose'],   
                 ]);
             }
         });
@@ -259,6 +219,10 @@ class DecomposeController extends Controller
 
     public function update(Request $request, $id)
     {
+        $decompose = Decompose::findOrFail($id);
+        if ($decompose->active === 'Duyệt') {
+            return redirect()->back()->with('error', 'Không thể chỉnh sửa phiếu phân rã đã được duyệt.');
+        }
         $validated = $request->validate([
             'code'        => 'required|string',
             'name'        => 'required|string',
@@ -331,8 +295,25 @@ class DecomposeController extends Controller
 
     public function destroy($id)
     {
-        $decomposes = Decompose::find($id);
-        $decomposes->delete();
+        $decompose = Decompose::find($id);
+        if (!$decompose) {
+            return redirect()->back()->with('error', 'Phiếu phân rã không tồn tại.');
+        }
+        if ($decompose->active === 'Duyệt') {
+            return redirect()->back()->with('error', 'Không thể xóa phiếu phân rã đã được duyệt.');
+        }
+
+        $name = $decompose->name;
+        $code = $decompose->code;
+        $decompose->delete();
+
+        ActionHistory::create([
+            'user_id' => Auth::id(),
+            'action_type' => 'delete',
+            'model_type' => 'Decompose',
+            'details' => "Đã xóa phiếu phân rã: " . $name . " với mã: " . $code,
+        ]);
+
         Session::put('message', 'Xóa thành công.');
         return redirect()->back();
     }
@@ -343,13 +324,76 @@ class DecomposeController extends Controller
             'ids.*' => 'integer',
         ]);
 
-        $decomposes = Decompose::whereIn('id', $request->ids)->get();
+        $decomposes = Decompose::with('items')->whereIn('id', $request->ids)->get();
+        $successCount = 0;
+        $errorCount = 0;
+        $messages = [];
 
-        foreach ($decomposes as $Decompose) {
-            $Decompose->status = ($Decompose->status === 'Duyệt') ? 'Chưa duyệt' : 'Duyệt';
-            $Decompose->save();
+        foreach ($decomposes as $decompose) {
+            if ($decompose->active === 'Duyệt') {
+                $messages[] = "Phiếu {$decompose->code} đã được duyệt trước đó.";
+                $errorCount++;
+                continue;
+            }
+
+            DB::beginTransaction();
+            try {
+                foreach ($decompose->items as $item) {
+                    if ($item->oldStockID) {
+                        $stockOld = InventoryStock::find($item->oldStockID);
+                    } else {
+                        $stockOld = InventoryStock::where('productID', $item->productID)
+                            ->where('unitID', $item->productUnitID)
+                            ->where('warehouseID', $decompose->warehouseID)
+                            ->first();
+                    }
+
+                    if (!$stockOld || $stockOld->quantity < $item->quantityProduct) {
+                        $msg = "Phiếu {$decompose->code}: Không đủ tồn kho cho vật tư {$item->productID}.";
+                        if ($stockOld) {
+                            $msg .= " (Hiện có: " . (float)$stockOld->quantity . ")";
+                        }
+                        throw new \Exception($msg);
+                    }
+
+                    $stockOld->decrement('quantity', $item->quantityProduct);
+
+                    $stockNew = InventoryStock::firstOrCreate(
+                        [
+                            'productID' => $item->productDecomposeID,
+                            'unitID' => $item->unitDecomposeID,
+                            'warehouseID' => $decompose->warehouseID,
+                            'status' => 'Hoạt động',
+                        ],
+                        ['quantity' => 0]
+                    );
+                    $stockNew->increment('quantity', $item->quantityDecompose);
+                }
+
+                $decompose->active = 'Duyệt';
+                $decompose->save();
+                DB::commit();
+
+                ActionHistory::create([
+                    'user_id' => Auth::id(),
+                    'action_type' => 'approve',
+                    'model_type' => 'Decompose',
+                    'details' => "Đã duyệt phiếu phân rã (hàng loạt): " . $decompose->name . " với mã: " . $decompose->code,
+                ]);
+
+                $successCount++;
+            } catch (\Exception $e) {
+                DB::rollBack();
+                $messages[] = $e->getMessage();
+                $errorCount++;
+            }
         }
-        return response()->json(['message' => 'Thành Công']);
+
+        return response()->json([
+            'success' => true,
+            'message' => "Đã duyệt thành công $successCount phiếu. Thất bại $errorCount phiếu.",
+            'details' => $messages
+        ]);
     }
     public function deleteMultiple(Request $request)
     {
@@ -357,21 +401,43 @@ class DecomposeController extends Controller
             'ids' => 'required|array',
             'ids.*' => 'integer',
         ]);
-        $decomposesToDelete = Decompose::whereIn('id', $request->ids)->get();
+        
+        $decomposes = Decompose::whereIn('id', $request->ids)->get();
+        $toDelete = [];
+        $skippedCount = 0;
 
-        Decompose::whereIn('id', $request->ids)->delete();
+        foreach ($decomposes as $pic) {
+            if ($pic->active === 'Duyệt') {
+                $skippedCount++;
+                continue;
+            }
+            $toDelete[] = $pic->id;
 
-        foreach ($decomposesToDelete as $Decompose) {
             ActionHistory::create([
-                'user_id' => Auth::id(),  // ID của người thực hiện hành động
-                'action_type' => 'delete',  // Loại hành động "delete"
-                'model_type' => 'Decompose',  // Model "Decompose"
-                'details' => "Đã xóa phân rã: " . $Decompose->Decompose_name . " với mã: " . $Decompose->Decompose_code,
+                'user_id' => Auth::id(),
+                'action_type' => 'delete',
+                'model_type' => 'Decompose',
+                'details' => "Đã xóa phiếu phân rã (hàng loạt): " . $pic->name . " với mã: " . $pic->code,
             ]);
         }
+
+        if (empty($toDelete)) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Không có phiếu nào hợp lệ để xóa (Phiếu đã duyệt không thể xóa).'
+            ], 422);
+        }
+
+        Decompose::whereIn('id', $toDelete)->delete();
+
+        $message = 'Đã xóa thành công ' . count($toDelete) . ' phiếu.';
+        if ($skippedCount > 0) {
+            $message .= " Đã bỏ qua $skippedCount phiếu vì đã được duyệt.";
+        }
         return response()->json([
-            'message' => 'Xóa thành công các phân rã được chọn.',
-            'deleted_ids' => $request->ids
+            'success' => true,
+            'message' => $message,
+            'deleted_ids' => $toDelete
         ]);
     }
     public function toggleStatus(Request $request)
@@ -399,13 +465,21 @@ class DecomposeController extends Controller
                         throw new \Exception("Dữ liệu phân rã không hợp lệ.");
                     }
 
-                    $stockOld = InventoryStock::where('productID', $item->productID)
-                        ->where('unitID', $item->productUnitID)
-                        ->where('warehouseID', $decompose->warehouseID)
-                        ->first();
+                    if ($item->oldStockID) {
+                        $stockOld = InventoryStock::find($item->oldStockID);
+                    } else {
+                        $stockOld = InventoryStock::where('productID', $item->productID)
+                            ->where('unitID', $item->productUnitID)
+                            ->where('warehouseID', $decompose->warehouseID)
+                            ->first();
+                    }
 
                     if (!$stockOld || $stockOld->quantity < $item->quantityProduct) {
-                        throw new \Exception("Không đủ tồn kho vật tư gốc.");
+                        $msg = "Không đủ tồn kho vật tư gốc.";
+                        if ($stockOld) {
+                            $msg .= " (Hiện có: " . (float)$stockOld->quantity . ")";
+                        }
+                        throw new \Exception($msg);
                     }
 
                     $stockOld->decrement('quantity', $item->quantityProduct);
@@ -430,6 +504,13 @@ class DecomposeController extends Controller
                 $decompose->save();
 
                 DB::commit();
+
+                ActionHistory::create([
+                    'user_id' => Auth::id(),
+                    'action_type' => 'approve',
+                    'model_type' => 'Decompose',
+                    'details' => "Đã duyệt phiếu phân rã: " . $decompose->name . " với mã: " . $decompose->code,
+                ]);
 
                 return response()->json([
                     'success' => true,

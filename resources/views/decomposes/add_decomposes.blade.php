@@ -330,6 +330,13 @@
     // Đồng bộ đơn vị gốc + stockID + max qty
     syncLeftFromSelection(container, stockIdx);
 
+    // Tự động chọn vật tư mới giống vật tư cũ (nếu chưa chọn)
+    const productId = e.target.value;
+    const newProdSel = container.querySelector('.new-product-select');
+    if (newProdSel && !newProdSel.value) {
+        newProdSel.value = productId;
+    }
+
     // Đơn vị bên phải: loại trừ đơn vị gốc
     const leftUnitId   = e.target.selectedOptions?.[0]?.dataset?.unit || '';
     const rightUnitSel = container.querySelector('.new-unit-select');

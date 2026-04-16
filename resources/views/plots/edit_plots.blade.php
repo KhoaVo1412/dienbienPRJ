@@ -33,7 +33,7 @@
 
     <div class="row">
         <div class="col-xl-12">
-            <form id="form-plots" action="{{ route('plots.update', ['id' => $plots->id]) }}" method="POST"
+            <form id="form-plots" action="{{ route('plotsGD.update', ['id' => $plots->id]) }}" method="POST"
                 enctype="multipart/form-data">
                 {{ csrf_field() }}
 

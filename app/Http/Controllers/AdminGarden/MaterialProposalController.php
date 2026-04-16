@@ -12,8 +12,9 @@ use App\Models\Product;
 use App\Models\TaskProductProposal;
 use App\Models\MaterialProposalItem;
 use App\Models\UnitOfMeasure;
-use App\Models\WareHouse;
+use App\Models\WareHouseGD;
 use App\Models\Work;
+use App\Services\InventoryService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -119,7 +120,7 @@ class MaterialProposalController extends Controller
     }
     public function add(Request $request)
     {
-        $warehouses = WareHouse::where('id', 1)->get(['id', 'name']);
+        $warehouses = WareHouseGD::where('id', 1)->get(['id', 'name']);
         $works      = Work::all();
         $diseaseplant = DiseasePlant::all();
         return view('Dxcb.add_Cb', compact('warehouses', 'works', 'diseaseplant'));
@@ -176,7 +177,7 @@ class MaterialProposalController extends Controller
                     'status'               => 'Chờ duyệt',
                 ]);
                 $product  = Product::find($item['productID']);
-                $warehouse = WareHouse::find($item['warehouseID']);
+                $warehouse = WareHouseGD::find($item['warehouseID']);
                 $unit      = UnitOfMeasure::find($item['unit']);
 
                 $logDetails .= "- {$product->name} ({$item['quantity']} {$unit->name}) tại kho {$warehouse->name}";
@@ -199,7 +200,7 @@ class MaterialProposalController extends Controller
     }
     public function edit($id)
     {
-        $warehouses = WareHouse::where('id', 1)->get();
+        $warehouses = WareHouseGD::where('id', 1)->get();
         $units = UnitOfMeasure::all();
         $diseaseplants = DiseasePlant::all();
         $proposal = MaterialProposal::with('creator', 'items')->findOrFail($id);
@@ -295,8 +296,10 @@ class MaterialProposalController extends Controller
 
     public function destroy($id)
     {
-        $workps = TaskProductProposal::find($id);
-        $workps->delete();
+        $workps = MaterialProposal::find($id);
+        if ($workps) {
+            $workps->delete();
+        }
         Session::put('message', 'Xóa thành công.');
         return redirect()->back();
     }
@@ -307,11 +310,14 @@ class MaterialProposalController extends Controller
             'ids.*' => 'integer',
         ]);
 
-        $workps = TaskProductProposal::whereIn('id', $request->ids)->get();
+        $workps = MaterialProposal::whereIn('id', $request->ids)->get();
 
         foreach ($workps as $w) {
-            $w->status = ($w->status === 'Hoạt động') ? 'Không hoạt động' : 'Hoạt động';
-            $w->save();
+            if ($w->status !== 'Duyệt') {
+                $w->status = 'Duyệt';
+                $w->approvalDate = now();
+                $w->save();
+            }
         }
         return response()->json(['message' => 'Thành Công']);
     }
@@ -321,16 +327,16 @@ class MaterialProposalController extends Controller
             'ids' => 'required|array',
             'ids.*' => 'integer',
         ]);
-        $workpsToDelete = TaskProductProposal::whereIn('id', $request->ids)->get();
+        $workpsToDelete = MaterialProposal::whereIn('id', $request->ids)->get();
 
-        TaskProductProposal::whereIn('id', $request->ids)->delete();
+        MaterialProposal::whereIn('id', $request->ids)->delete();
 
         foreach ($workpsToDelete as $w) {
             ActionHistory::create([
                 'user_id' => Auth::id(),  // ID của người thực hiện hành động
                 'action_type' => 'delete',  // Loại hành động "delete"
                 'model_type' => 'MaterialProposal',  // Model "Workp"
-                'details' => "Đã xóa đề xuất: " . $w->proposaName . " với mã: " . $w->proposaName,
+                'details' => "Đã xóa đề xuất vật tư (CB): " . $w->proposaName,
             ]);
         }
         return response()->json([
@@ -338,82 +344,74 @@ class MaterialProposalController extends Controller
             'deleted_ids' => $request->ids
         ]);
     }
-    public function toggleStatus(Request $request)
+    public function toggleStatus(Request $request, InventoryService $inventoryService)
     {
         $request->validate([
-            'id' => 'required|integer|exists:task_product_proposals,id',
+            'id' => 'required|integer|exists:material_proposals,id',
         ]);
 
         try {
-            return DB::transaction(function () use ($request) {
-                /** @var \App\Models\TaskProductProposal $proposal */
-                $proposal = TaskProductProposal::lockForUpdate()->find($request->id);
+            return DB::transaction(function () use ($request, $inventoryService) {
+                /** @var \App\Models\MaterialProposal $proposal */
+                $proposal = MaterialProposal::lockForUpdate()->find($request->id);
 
                 if (!$proposal) {
                     return response()->json(['success' => false, 'message' => 'Không tìm thấy đề xuất.'], 404);
                 }
 
-                $current = $proposal->status ?? 'Chờ duyệt';
-                $next = ($current === 'Duyệt') ? 'Chờ duyệt' : 'Duyệt';
+                if ($proposal->status === 'Duyệt') {
+                    return response()->json(['success' => false, 'message' => 'Đề xuất này đã được duyệt trước đó.'], 422);
+                }
+ 
+                $next = 'Duyệt';
 
                 $items = MaterialProposalItem::where('material_proposal_id', $proposal->id)->get();
 
                 if ($next === 'Duyệt') {
-                    $errors = [];
-
+                    // Trừ tồn kho
                     foreach ($items as $it) {
-                        $stock = InventoryStock::where('warehouseID', $it->warehouseID)
-                            ->where('productID', $it->productID)
-                            ->where('unitID', $it->unitID)
-                            ->lockForUpdate()
-                            ->first();
-
-                        if (!$stock) {
-                            $errors[] = "Chưa có tồn kho (WH {$it->warehouseID}, SP {$it->productID}, ĐV {$it->unitID}).";
-                            continue;
-                        }
-                        if ($stock->quantity < $it->materialQuantity) {
-                            $errors[] = "Tồn không đủ cho SP {$it->productID} tại kho {$it->warehouseID} (cần {$it->materialQuantity}, còn {$stock->quantity}).";
-                            continue;
-                        }
-                    }
-
-                    if (!empty($errors)) {
-                        return response()->json([
-                            'success' => false,
-                            'message' => 'Không thể duyệt do tồn kho không đủ/không hợp lệ.',
-                            'errors' => $errors
+                        $inventoryService->record('export', [
+                            'productID'   => $it->productID,
+                            'warehouseID' => $it->warehouseID,
+                            'unitID'      => $it->unitID,
+                            'quantity'    => $it->materialQuantity,
+                            'reference'   => $proposal,
+                            'code'        => $proposal->proposaName,
+                            'note'        => "Duyệt đề xuất #{$proposal->id}",
+                            'date'        => now(),
                         ]);
-                    }
-
-                    foreach ($items as $it) {
-                        $stock = InventoryStock::where('warehouseID', $it->warehouseID)
-                            ->where('productID', $it->productID)
-                            ->where('unitID', $it->unitID)
-                            ->lockForUpdate()
-                            ->first();
-
-                        $stock->quantity = $stock->quantity - $it->materialQuantity;
-                        $stock->save();
 
                         $it->status = 'Duyệt';
                         $it->save();
                     }
                 } else {
+                    // Hoàn tồn kho (Nhập lại)
                     foreach ($items as $it) {
+                        $inventoryService->record('import', [
+                            'productID'   => $it->productID,
+                            'warehouseID' => $it->warehouseID,
+                            'unitID'      => $it->unitID,
+                            'quantity'    => $it->materialQuantity,
+                            'reference'   => $proposal,
+                            'code'        => $proposal->proposaName,
+                            'note'        => "Hủy duyệt đề xuất #{$proposal->id} - Hoàn tồn",
+                            'date'        => now(),
+                        ]);
+
                         $it->status = 'Chờ duyệt';
                         $it->save();
                     }
                 }
 
                 $proposal->status = $next;
+                $proposal->approvalDate = now();
                 $proposal->save();
 
                 ActionHistory::create([
                     'user_id' => Auth::id(),
-                    'action_type' => 'update_status',
+                    'action_type' => 'status_update',
                     'model_type' => 'MaterialProposal',
-                    'details' => "Đổi trạng thái đề xuất #{$proposal->id} sang {$next}",
+                    'details' => "Đã duyệt đề xuất vật tư (CB) #{$proposal->id} ({$proposal->proposaName}). Trạng thái: {$next}",
                 ]);
 
                 return response()->json([
@@ -421,14 +419,19 @@ class MaterialProposalController extends Controller
                     'status' => $proposal->status,
                     'message' => $next === 'Duyệt'
                         ? 'Đã duyệt và trừ tồn kho thành công.'
-                        : 'Đã chuyển về trạng thái Chờ duyệt.'
+                        : 'Đã chuyển về trạng thái Chờ duyệt và hoàn lại tồn kho.'
                 ]);
             });
+        } catch (\InvalidArgumentException $e) {
+            return response()->json([
+                'success' => false,
+                'message' => $e->getMessage(),
+            ], 422);
         } catch (\Throwable $e) {
             report($e);
             return response()->json([
                 'success' => false,
-                'message' => 'Có lỗi xảy ra. Vui lòng thử lại.',
+                'message' => 'Có lỗi xảy ra: ' . $e->getMessage(),
             ], 500);
         }
     }

@@ -160,7 +160,7 @@ class PWareHouseController extends Controller
             ]);
         }
 
-        $productionWarehouseId = 2;
+        $productionWarehouseId = config('garden.production_warehouse_id', 2);
 
         DB::beginTransaction();
         try {
@@ -239,78 +239,6 @@ class PWareHouseController extends Controller
             ], 422);
         }
     }
-    public function toggleActiveOld(Request $request, $id)
-    {
-        $picking = Picking::with('productPickings')->findOrFail($id);
-
-        if ($picking->status !== 'Hoạt động') {
-            return response()->json([
-                'success' => false,
-                'message' => 'Chỉ phiếu đang Hoạt động mới được phép thay đổi trạng thái.',
-            ]);
-        }
-
-        if ($picking->active === 'Hoàn thành') {
-            return response()->json([
-                'success' => false,
-                'message' => 'Phiếu đã được duyệt trước đó. Không thể cập nhật tồn kho.'
-            ]);
-        }
-
-        $isActivating = $picking->active == 'Chưa hoàn thành';
-        $picking->active = $isActivating ? 'Hoàn thành' : 'Chưa hoàn thành';
-
-        if ($isActivating) {
-            $productionWarehouseId = 2;
-
-            foreach ($picking->productPickings as $item) {
-                $productID = $item->productID;
-                $warehouseID = $picking->warehouseID;
-                $quantity = $item->quantity;
-                $product = Product::find($productID);
-
-                $stock = InventoryStock::firstOrCreate(
-                    ['productID' => $productID, 'warehouseID' => $warehouseID, 'unitID' => $product->unitID],
-                    ['status' => 'Hoạt động', 'quantity' => 0]
-                );
-                $stock->status = 'Hoạt động';
-
-                if ($picking->type === 'Nhập') {
-                    $stock->quantity += $quantity;
-                } elseif ($picking->type === 'Xuất') {
-                    if ($stock->quantity < $quantity) {
-                        $picking->active = 'Chưa hoàn thành';
-                        return response()->json([
-                            'success' => false,
-                            'message' => "Không đủ tồn kho để xuất sản phẩm: $productID.",
-                        ]);
-                    }
-                    $stock->quantity -= $quantity;
-                } elseif ($picking->type === 'Khai thác') {
-                    $stock->quantity += $quantity;
-
-                    $productionStock = InventoryStock::firstOrCreate(
-                        ['productID' => $productID, 'warehouseID' => $productionWarehouseId, 'unitID' => $product->unitID],
-                        ['status' => 'Hoạt động', 'quantity' => 0]
-                    );
-                    $productionStock->status = 'Hoạt động';
-                    $productionStock->quantity += $quantity;
-                    $productionStock->save();
-                }
-
-                $stock->save();
-            }
-        }
-
-        $picking->save();
-
-        return response()->json([
-            'success' => true,
-            'status' => $picking->active == 'Hoàn thành' ? 'Hoàn thành' : 'Chưa hoàn thành',
-            'message' => 'Cập nhật phiếu thành công.',
-        ]);
-    }
-
 
     public function getUnit($id)
     {
@@ -429,6 +357,11 @@ class PWareHouseController extends Controller
         if (!$pic) {
             return redirect()->back()->with('error', 'Phiếu kho không tồn tại');
         }
+
+        // k chỉnh sửa nếu phiếu đã hoàn thành
+        if ($pic->active === 'Hoàn thành') {
+            return redirect()->back()->with('error', 'Không thể chỉnh sửa phiếu đã được duyệt hoàn thành.');
+        }
         $data = $request->validate([
             'code' => 'required|unique:pickings,code,' . $id,
             'name' => 'required',
@@ -510,7 +443,26 @@ class PWareHouseController extends Controller
     public function destroy($id)
     {
         $pic = Picking::find($id);
+        if (!$pic) {
+            return redirect()->back()->with('error', 'Phiếu không tồn tại.');
+        }
+
+        // Chặn xóa nếu phiếu đã duyệt hoàn thành
+        if ($pic->active === 'Hoàn thành') {
+            return redirect()->back()->with('error', 'Không thể xóa phiếu đã được duyệt hoàn thành.');
+        }
+
+        $name = $pic->name;
+        $code = $pic->code;
         $pic->delete();
+
+        ActionHistory::create([
+            'user_id' => Auth::id(),
+            'action_type' => 'delete',
+            'model_type' => 'Picking',
+            'details' => "Đã xóa phiếu kho: " . $name . " với mã: " . $code,
+        ]);
+
         Session::put('message', 'Xóa thành công.');
         return redirect()->back();
     }
@@ -535,21 +487,45 @@ class PWareHouseController extends Controller
             'ids' => 'required|array',
             'ids.*' => 'integer',
         ]);
-        $picToDelete = Picking::whereIn('id', $request->ids)->get();
 
-        Picking::whereIn('id', $request->ids)->delete();
+        // Chỉ lấy những phiếu chưa hoàn thành để xóa
+        $pickings = Picking::whereIn('id', $request->ids)->get();
+        $toDelete = [];
+        $skippedCount = 0;
 
-        foreach ($picToDelete as $pic) {
+        foreach ($pickings as $pic) {
+            if ($pic->active === 'Hoàn thành') {
+                $skippedCount++;
+                continue;
+            }
+            $toDelete[] = $pic->id;
+
             ActionHistory::create([
-                'user_id' => Auth::id(),  
-                'action_type' => 'delete',  
-                'model_type' => 'Picking',  
-                'details' => "Đã xóa phiếu kho: " . $pic->name . " với mã: " . $pic->code,
+                'user_id' => Auth::id(),
+                'action_type' => 'delete',
+                'model_type' => 'Picking',
+                'details' => "Đã xóa phiếu kho (hàng loạt): " . $pic->name . " với mã: " . $pic->code,
             ]);
         }
+
+        if (empty($toDelete)) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Không có phiếu nào hợp lệ để xóa (Phiếu đã duyệt không thể xóa).'
+            ], 422);
+        }
+
+        Picking::whereIn('id', $toDelete)->delete();
+
+        $message = 'Đã xóa thành công ' . count($toDelete) . ' phiếu.';
+        if ($skippedCount > 0) {
+            $message .= " Đã bỏ qua $skippedCount phiếu vì đã được duyệt.";
+        }
+
         return response()->json([
-            'message' => 'Xóa thành công các phiếu kho được chọn.',
-            'deleted_ids' => $request->ids
+            'success' => true,
+            'message' => $message,
+            'deleted_ids' => $toDelete
         ]);
     }
     public function toggleStatus(Request $request)

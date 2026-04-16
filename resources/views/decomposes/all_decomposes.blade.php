@@ -56,8 +56,7 @@
                     <table id="decomposes-table" class="table table-bordered text-nowrap w-100">
                         <div id="buttons-container" class="d-flex justify-content-end gap-2">
                             <button id="edit-selected-btn" class="btn btn-warning"
-                                style="border-radius: 7px; color: #FFFFFF; display: none">Không/Hoạt
-                                Động</button>
+                                style="border-radius: 7px; color: #FFFFFF; display: none">Phê Duyệt Hàng Loạt</button>
                             <button id="delete-selected-btn" class="btn btn-danger"
                                 style="border-radius: 7px; display: none;">
                                 Xóa
@@ -128,7 +127,7 @@
                     <button type="button" class="btn btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
                 <div class="modal-body">
-                    Bạn chắc chắn muốn xóa Sản Lượng đã chọn?
+                    Bạn chắc chắn muốn xóa Phiếu Phân Rã đã chọn?
                 </div>
                 <div class="modal-footer">
                     <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
@@ -176,7 +175,7 @@
                     }
                 },
                 ajax: {
-                    url: '{{ route('decomposes.index') }}',
+                    url: "{{ route('decomposes.index') }}",
                     type: 'GET',
                     data: function (d) {
                         d.start_date = $('#taskStartDate').val();
@@ -280,10 +279,11 @@
                             status: 'Không hoạt động'
                         },
                         success: function(response) {
+                            let icon = response.errorCount > 0 ? 'warning' : 'success';
                             Swal.fire({
-                                icon: 'success',
-                                title: 'Thành công!',
-                                text: 'Trạng thái đã được cập nhật.',
+                                icon: icon,
+                                title: 'Kết quả phê duyệt',
+                                html: response.message + (response.details.length > 0 ? '<br><small>' + response.details.join('<br>') + '</small>' : ''),
                                 confirmButtonText: 'OK'
                             }).then(() => {
                                 selectedRows.clear();
@@ -354,7 +354,7 @@
             });
 
             function toggleButtons() {
-                var selected = $('#diseaseplan-table tbody .form-check-input:checked').length;
+                var selected = $('#decomposes-table tbody .form-check-input:checked').length;
                 if (selected > 0) {
                     $('#edit-selected-btn').show();
                     $('#delete-selected-btn').show();
@@ -391,10 +391,10 @@
             }).then((result) => {
                 if (result.isConfirmed) {
                     $.ajax({
-                        url: '{{ route('decomposes.status') }}',
+                        url: "{{ route('decomposes.status') }}",
                         type: 'POST',
                         data: {
-                            _token: '{{ csrf_token() }}',
+                            _token: "{{ csrf_token() }}",
                             id: id
                         },
                         success: function(response) {

@@ -185,6 +185,42 @@ class HomeController extends Controller
     }
     public function index(Request $request)
     {
+        /** @var \App\Models\User $user */
+        $user = Auth::user();
+
+        // Admin → luôn hiển thị trang chọn module
+        if ($user->hasRole('Admin')) {
+            return view('admin.homemodules');
+        }
+
+        // Roles thuộc nhà máy (sync từ bảng roless)
+        $factoryRoles = [
+            'Admin NM', 'Nguyên liệu', 'Cán vắt',
+            'Kho BHCK', 'Kho CRCK2', 'Hợp Đồng BHCK', 'Hợp Đồng CRCK2',
+            'Ca trưởng 3T', 'Ca trưởng 6T', 'DRC', 'customer',
+        ];
+
+        // Roles thuộc vườn cây (không bao gồm Admin)
+        $gardenRoles = [
+            'Công Nhân', 'Tổ Trưởng', 'Quản Lý Kho',
+            'Quản Lý', 'Cấu Hình Trang Chủ', 'Cấu Hình Đăng Nhập',
+            'Cấu Hình Map', 'Quản Lý Tài Khoản',
+        ];
+
+        $hasFactory = $user->hasAnyRole($factoryRoles);
+        $hasGarden  = $user->hasAnyRole($gardenRoles);
+
+        // Chỉ có quyền vườn cây → vào thẳng, không qua trang chọn
+        if ($hasGarden && !$hasFactory) {
+            return redirect()->route('admin.dashboardVc');
+        }
+
+        // Chỉ có quyền nhà máy → vào thẳng, không qua trang chọn
+        if ($hasFactory && !$hasGarden) {
+            return redirect()->route('home.factory');
+        }
+
+        // Có cả 2 quyền → hiển thị trang chọn module
         return view('admin.homemodules');
     }
     public function filterBatches(Request $request)

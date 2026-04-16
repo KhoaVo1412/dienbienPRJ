@@ -933,7 +933,7 @@
                     }
                 },
                 ajax: {
-                    url: '{{ route('plotsGD.index') }}',
+                    url: "{{ route('plotsGD.index') }}",
                     type: 'GET'
                 },
                 columns: [
@@ -1153,10 +1153,10 @@
             }).then((result) => {
                 if (result.isConfirmed) {
                     $.ajax({
-                        url: '{{ route('plotsGD.status') }}',
+                        url: "{{ route('plotsGD.status') }}",
                         type: 'POST',
                         data: {
-                            _token: '{{ csrf_token() }}',
+                            _token: "{{ csrf_token() }}",
                             id: id
                         },
                         success: function(response) {

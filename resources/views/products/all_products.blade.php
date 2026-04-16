@@ -43,7 +43,7 @@
                             </select>
                         </div>
 
-                        <div class="col-12">
+                        <!-- <div class="col-12">
                             <label for="warehouseID" class="form-label">Thuộc Kho</label>
                             <select name="warehouseID" id="warehouseID" class="form-select" required>
                                 <option value="">-- Chọn kho --</option>
@@ -51,11 +51,11 @@
                                 <option value="{{ $warehouse->id }}">{{ $warehouse->name }}</option>
                                 @endforeach
                             </select>
-                        </div>
+                        </div> -->
                         <div class="col-12">
-                            <label for="unitID" class="form-label">vật tư</label>
+                            <label for="unitID" class="form-label">Đơn vị vật tư</label>
                             <select name="unitID" id="unitID" class="form-select" required>
-                                <option value="">-- Chọn vật tư --</option>
+                                <option value="">-- Chọn đơn vị --</option>
                                 @foreach ($units as $u)
                                 <option value="{{ $u->id }}">{{ $u->name }}</option>
                                 @endforeach
@@ -86,29 +86,14 @@
 <div class="row">
     <div class="col-xl-12">
         <div class="card custom-card">
-            <div class="container mt-2">
-                <div class="row g-3">
-                    <div class="col-md-12">
-                        <div class="search-box">
-                            <input type="text" class="search-inputs" placeholder="Tìm Kiếm...">
-                        </div>
+            <div class="row g-3">
+                <div class="col-md-12">
+                    <div class="search-box">
+                        <input type="text" class="search-inputs" placeholder="Tìm Kiếm...">
                     </div>
                 </div>
             </div>
-            {{-- <style>
-                #buttons-container {
-                    position: absolute;
-                    top: -10%;
-                    left: 0%;
-                    /* z-index: 10; */
-                    display: flex;
-                    gap: 10px;
-                }
 
-                .table-responsive {
-                    margin-top: 30px;
-                }
-            </style> --}}
             <div class="card-body">
                 <table id="products-table" class="table table-bordered text-nowrap w-100">
                     <div id="buttons-container" class="d-flex justify-content-end gap-2">
@@ -120,8 +105,8 @@
                             Xóa
                         </button>
                         <button id="add-selected-btn" class="btn btn-success" data-bs-toggle="modal"
-                            data-bs-target="#create-products" style="border-radius: 30px;">
-                            <i class="fa fa-plus"></i>Tạo Vật Tư
+                            data-bs-target="#create-products" style="border-radius: 7px;">
+                            <i class="fa fa-plus"></i> Tạo Vật Tư
                         </button>
                     </div>
                     <thead>
@@ -338,7 +323,8 @@
                             }).then(() => {
                                 selectedRows.clear(); // Reset danh sách đã chọn
                                 $('#confirmModal').modal('hide');
-                                $('#buttons-container').hide();
+                                $('#edit-selected-btn').hide();
+                                $('#delete-selected-btn').hide();
                                 location.reload();
                             });
                         },
@@ -374,7 +360,8 @@
                             }).then(() => {
                                 selectedRows.clear();
                                 $('#deleteModal').modal('hide');
-                                $('#buttons-container').hide();
+                                $('#edit-selected-btn').hide();
+                                $('#delete-selected-btn').hide();
                                 location.reload();
                             });
                         },
@@ -402,9 +389,11 @@
             function toggleButtons() {
                 var selected = $('#products-table tbody .form-check-input:checked').length;
                 if (selected > 0) {
-                    $('#buttons-container').css('visibility', 'visible');
+                    $('#edit-selected-btn').show();
+                    $('#delete-selected-btn').show();
                 } else {
-                    $('#buttons-container').css('visibility', 'hidden');
+                    $('#edit-selected-btn').hide();
+                    $('#delete-selected-btn').hide();
                 }
             }
 
